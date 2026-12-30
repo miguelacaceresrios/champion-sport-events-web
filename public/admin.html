@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración — Champion Sport Events</title>
+  <meta name="description" content="Panel de administración de Champion Sport Events.">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado -->
+
+  <main>
+    <!-- Los numeros globales describen el estado del sitio: van en Resumen. En
+         las demas pestañas se esconden y lo que se vino a hacer queda arriba. -->
+    <section class="panel-head">
+      <div class="container">
+        <h1>Administración</h1>
+        <p id="stats-updated">Cargando métricas...</p>
+        <div class="kpi-grid kpi-grid--panel" id="kpis"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="tabs" role="tablist" aria-label="Secciones del panel">
+          <button class="tab" type="button" role="tab" id="tab-resumen" aria-controls="panel-resumen" aria-selected="true">Resumen</button>
+          <button class="tab" type="button" role="tab" id="tab-eventos" aria-controls="panel-eventos" aria-selected="false" tabindex="-1">Eventos</button>
+          <button class="tab" type="button" role="tab" id="tab-cuentas" aria-controls="panel-cuentas" aria-selected="false" tabindex="-1">Cuentas</button>
+          <button class="tab" type="button" role="tab" id="tab-ajustes" aria-controls="panel-ajustes" aria-selected="false" tabindex="-1">Ajustes</button>
+        </div>
+
+        <div class="alert alert-error" role="alert" id="page-alert" hidden></div>
+
+        <!-- Resumen -->
+        <div class="tab-panel" role="tabpanel" id="panel-resumen" aria-labelledby="tab-resumen">
+          <h2 class="visually-hidden">Resumen</h2>
+          <!-- Si cada pieza de la web esta funcionando (D69). -->
+          <section class="estado-web" aria-labelledby="estado-titulo">
+            <h3 id="estado-titulo">Estado de la web</h3>
+            <ul id="estado-lista"></ul>
+          </section>
+          <!-- Las visitas (D79): se cuentan sin cookies, en server/routes/visitas.js. -->
+          <div class="chart-sheet chart-sheet--visitas" id="visitas-sheet" hidden>
+            <!-- D84: arranca el dia en que se empezo a contar y lo dice en una frase. -->
+            <div class="chart-card chart-card--span">
+              <div class="chart-head">
+                <div>
+                  <h3>Visitas a la web</h3>
+                  <p class="chart-sub" id="visitas-sub"></p>
+                </div>
+                <p class="chart-figure"><strong id="visitas-total"></strong> <span id="visitas-cuando"></span></p>
+              </div>
+              <p class="visitas-resumen" id="visitas-resumen"></p>
+              <div class="chart-mount" id="chart-visitas"></div>
+              <p class="visitas-nota">Cada página que alguien abre cuenta una vez: si abre la portada y después un evento, son 2. No cuenta a la organización.</p>
+            </div>
+            <div class="chart-card">
+              <h3>De dónde llegan</h3>
+              <p class="chart-sub">Directo: sin un enlace marcado del panel (escribiendo la dirección o un enlace guardado)</p>
+              <div class="chart-mount" id="chart-origenes"></div>
+            </div>
+            <div class="chart-card">
+              <h3>El recorrido</h3>
+              <p class="chart-sub">Hasta dónde llega la gente, en los mismos días</p>
+              <div class="chart-mount" id="chart-recorrido"></div>
+            </div>
+          </div>
+          <p class="resumen-vacio" id="resumen-vacio" hidden>Las gráficas aparecen con la primera inscripción pagada.</p>
+          <!-- Una sola planilla con filetes entre los graficos, como una hoja
+               de tiempos. En parejas de largo parecido: genero y disciplina
+               tienen pocas filas; edad (seis fijas) y ciudad (hasta nueve). Las
+               tallas no van aqui: se encargan por evento, en Inscritos. -->
+          <div class="chart-sheet" id="chart-sheet">
+            <div class="chart-card chart-card--span">
+              <div class="chart-head">
+                <div>
+                  <h3>Personas inscritas por semana</h3>
+                  <p class="chart-sub">Últimas 12 semanas, de lunes a domingo</p>
+                </div>
+                <p class="chart-figure" id="timeline-figure" hidden><strong id="timeline-total"></strong> en 12 semanas</p>
+              </div>
+              <div class="chart-mount" id="chart-timeline"></div>
+            </div>
+            <div class="chart-card">
+              <h3>Participantes por género</h3>
+              <p class="chart-sub">Personas con al menos una inscripción pagada</p>
+              <div class="chart-mount" id="chart-gender"></div>
+            </div>
+            <div class="chart-card">
+              <h3>Inscripciones por disciplina</h3>
+              <p class="chart-sub">Todas las inscripciones pagadas</p>
+              <div class="chart-mount" id="chart-category"></div>
+            </div>
+            <div class="chart-card">
+              <h3>Participantes por edad</h3>
+              <p class="chart-sub">Personas con al menos una inscripción pagada</p>
+              <div class="chart-mount" id="chart-age"></div>
+            </div>
+            <div class="chart-card">
+              <h3>Participantes por ciudad</h3>
+              <p class="chart-sub">Las 8 principales</p>
+              <div class="chart-mount" id="chart-city"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Eventos -->
+        <div class="tab-panel" role="tabpanel" id="panel-eventos" aria-labelledby="tab-eventos" hidden>
+          <h2 class="visually-hidden">Eventos</h2>
+          <!-- Los pagos de todos los eventos, para el contador (D82). -->
+          <div class="block-head block-head--row">
+            <p>Para el contador: cada cobro de todos los eventos, con la fecha, el documento, el valor y la forma de pago.</p>
+            <a class="btn btn-secondary" href="api/admin/pagos.csv" download id="pagos-todos">Descargar todos los pagos</a>
+          </div>
+          <div class="table-wrap">
+            <table class="table table--card" id="events-table">
+              <thead>
+                <tr>
+                  <th>Evento</th>
+                  <th>Fecha</th>
+                  <th>Disciplina</th>
+                  <th>Inscritos</th>
+                  <th>Recaudado</th>
+                  <th><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="events-body"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="events-empty" hidden>Todavía no hay eventos.</div>
+        </div>
+
+        <!-- Cuentas -->
+        <div class="tab-panel" role="tabpanel" id="panel-cuentas" aria-labelledby="tab-cuentas" hidden>
+          <div class="block-head block-head--row">
+            <div>
+              <h2>Todas las cuentas</h2>
+              <p id="users-count"></p>
+            </div>
+            <div class="search-field">
+              <label class="visually-hidden" for="users-search">Buscar una cuenta</label>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" id="users-search" placeholder="Buscar por nombre o email" autocomplete="off">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table table--card" id="users-table">
+              <thead>
+                <tr>
+                  <th>Cuenta</th>
+                  <th>Rol</th>
+                  <th>Inscripciones</th>
+                  <th>Creada</th>
+                  <th><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="users-body"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="users-empty" hidden>Ninguna cuenta coincide con la búsqueda.</div>
+
+          <!-- Formulario a lo ancho, en dos renglones: antes era una tarjeta de
+               media pagina con el resto vacio al lado. -->
+          <form class="form-card form-card--inline form-card--panel" id="user-form" novalidate>
+            <h2>Nueva cuenta</h2>
+            <p>Las cuentas de organizador solo se crean aquí. Al crearla te sale un enlace para que la persona ponga su contraseña.</p>
+
+            <div class="alert alert-error" role="alert" id="form-alert" hidden></div>
+            <div class="alert alert-success" role="status" id="form-success" hidden>Cuenta creada correctamente.</div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="name">Nombre completo</label>
+                <input type="text" id="name" name="name" required maxlength="120" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required autocomplete="off">
+              </div>
+            </div>
+
+            <div class="form-actions form-actions--split">
+              <fieldset class="field field--plain">
+                <legend class="field-legend">Tipo de cuenta</legend>
+                <div class="radio-group">
+                  <label class="radio-option">
+                    <input type="radio" name="role" value="empresa" checked>
+                    Organizador
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="role" value="cliente">
+                    Participante
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="field field--plain" id="cobro-campo">
+                <legend class="field-legend">¿A quién le cae la plata de sus eventos?</legend>
+                <div class="radio-group">
+                  <label class="radio-option">
+                    <input type="radio" name="cobro" value="propio" checked>
+                    A su cuenta, con comisión
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="cobro" value="champion">
+                    A Champion
+                  </label>
+                </div>
+              </fieldset>
+              <button class="btn btn-primary" type="submit" id="submit-btn">Crear cuenta</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Ajustes (D69, D73): lo que se cambia sin tocar el codigo. -->
+        <div class="tab-panel" role="tabpanel" id="panel-ajustes" aria-labelledby="tab-ajustes" hidden>
+          <form class="form-card form-card--panel" id="ajustes-form" novalidate>
+            <h2>Datos de la organización</h2>
+            <p>Salen en la Política de privacidad y en los Términos. Lo que falte no sale, y la ley pide que esté: llénalos todos.</p>
+            <div class="alert alert-error" role="alert" id="ajustes-alert" hidden></div>
+            <div class="alert alert-success" role="status" id="ajustes-ok" hidden>Guardado. Ya se ve en la web.</div>
+            <div class="ajustes-campos" id="ajustes-campos"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="ajustes-guardar">Guardar</button>
+            </div>
+          </form>
+
+          <form class="form-card form-card--panel" id="portada-form" novalidate>
+            <h2>Textos de la portada</h2>
+            <p>Lo que dice la página de inicio. Si borras uno, vuelve el de siempre.</p>
+            <div class="alert alert-error" role="alert" id="portada-alert" hidden></div>
+            <div class="alert alert-success" role="status" id="portada-ok" hidden>Guardado. Ya se ve en la web.</div>
+            <div class="ajustes-campos" id="portada-campos"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="portada-guardar">Guardar</button>
+            </div>
+          </form>
+          <form class="form-card form-card--panel" id="comision-form" novalidate>
+            <h2>Comisión de Champion</h2>
+            <p>Lo que recibe Champion por cada atleta que se inscribe a un evento de otro organizador. Los eventos de Champion no pagan comisión.</p>
+            <div class="alert alert-error" role="alert" id="comision-alert" hidden></div>
+            <div class="alert alert-success" role="status" id="comision-ok" hidden>Guardado.</div>
+            <div class="ajustes-campos" id="comision-campos"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="comision-guardar">Guardar</button>
+            </div>
+          </form>
+          <form class="form-card form-card--panel" id="avisos-form" novalidate>
+            <h2>Avisos</h2>
+            <p>Para enterarse a tiempo de un cliente nuevo y de una falla de la web. Es obligatorio.</p>
+            <div class="alert alert-error" role="alert" id="avisos-alert" hidden></div>
+            <div class="alert alert-success" role="status" id="avisos-ok" hidden>Guardado.</div>
+            <div class="ajustes-campos" id="avisos-campos"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="avisos-guardar">Guardar</button>
+            </div>
+          </form>
+          <form class="form-card form-card--panel" id="redes-form" novalidate>
+            <h2>Redes</h2>
+            <p>Salen en el pie de la web, en la página de cada evento y en los correos. Vacío, queda el enlace de siempre.</p>
+            <div class="alert alert-error" role="alert" id="redes-alert" hidden></div>
+            <div class="alert alert-success" role="status" id="redes-ok" hidden>Guardado. Ya se ve en la web.</div>
+            <div class="ajustes-campos" id="redes-campos"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="redes-guardar">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- parte: falta-correo -->
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/charts.js?v=18a6da60"></script>
+  <script src="js/admin.js?v=ea66d954"></script>
+  <script src="js/falta-correo.js?v=a29baea5"></script>
+</body>
+</html>

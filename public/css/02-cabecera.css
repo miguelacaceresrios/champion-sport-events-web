@@ -1,0 +1,245 @@
+/* 02 · Encabezado y botones
+   Encabezado, menú (también el de celular) y el sistema de botones.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* Header */
+/* Al pasar de pagina el menu se queda quieto y solo cambia el contenido. En los
+   navegadores que no lo tienen, se cambia como siempre. */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .16s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+.site-header {
+  view-transition-name: cabecera;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 80px;
+  gap: 16px;
+}
+
+.header-start {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.brand {
+  justify-self: center;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+}
+
+.brand-logo {
+  height: 44px;
+  width: auto;
+  display: block;
+}
+
+.brand--text {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--color-link);
+  letter-spacing: -0.01em;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.main-nav a {
+  font-family: var(--font-heading);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  transition: color 0.15s ease;
+}
+
+/* Todos los items de la barra comparten el mismo subrayado: eso es lo que los
+   hace leer como un grupo y no como piezas sueltas. */
+.main-nav a,
+.nav-link {
+  position: relative;
+}
+
+.main-nav a::after,
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.main-nav a:hover::after,
+.main-nav a:focus-visible::after,
+.main-nav a[aria-current="page"]::after,
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.nav-link[aria-current="page"] { color: var(--color-text); }
+
+.main-nav a:hover,
+.main-nav a:focus-visible,
+.main-nav a[aria-current="page"] {
+  color: var(--color-text);
+}
+
+.nav-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 8px;
+  margin-right: 4px;
+  color: var(--color-text);
+  transition: color 0.15s ease;
+}
+
+.nav-toggle:hover,
+.nav-toggle:focus-visible { color: var(--color-text); }
+
+/* Tres rayas inclinadas y escalonadas, como la letra del logo. Abierto se cruzan en X:
+   el mismo boton dice que hace. */
+.nav-rayas { position: relative; display: block; width: 30px; height: 20px; }
+.nav-rayas i { position: absolute; left: 0; height: 3px; background: currentColor; transform: skewX(-32deg); transition: transform .28s ease, width .28s ease, opacity .15s; }
+.nav-rayas i:nth-child(1) { top: 0; left: 6px; width: 24px; }
+.nav-rayas i:nth-child(2) { top: 8px; left: 3px; width: 19px; }
+.nav-rayas i:nth-child(3) { top: 16px; width: 24px; }
+.nav-toggle[aria-expanded="true"] i { left: 1px; width: 28px; }
+.nav-toggle[aria-expanded="true"] i:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] i:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] i:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+.nav-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Un unico estilo para todo lo de la barra: mismos tipos que los links
+   de la izquierda, sin bloques de color que rompan la armonia. */
+.nav-link {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible { color: var(--color-text); }
+
+.nav-link--strong { color: var(--color-text); }
+
+.nav-link[disabled] { opacity: 0.5; cursor: default; }
+
+/* Copia de los enlaces de la cuenta para el menu movil; en escritorio ya estan
+   en la barra. */
+.nav-mobile-actions { display: none; }
+
+/* Botones. Un solo sistema para todo el sitio: texto normal en negrita y no
+   mayusculas condensadas (a 13px se leian como una etiqueta, no como algo
+   que se toca), dos alturas fijas y los mismos tres pesos en todas partes:
+     primario  -> la accion de la pantalla, azul de marca liso
+     secundario -> acciones de apoyo, solo con borde (sin relleno)
+     fantasma  -> volver, cancelar
+   Antes habia volt, navy, caja blanca con borde negro y otro azul en oscuro.
+   Hasta el 26 de octubre el primario llevaba un halo azul y el secundario un
+   fondo celeste: los dos son el boton por defecto de cualquier kit de
+   interfaz, y el dueño los vio genericos. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.btn-primary {
+  background: var(--color-btn-bg);
+  color: #ffffff;
+}
+
+.btn-primary:hover { background: var(--color-btn-bg-hover); }
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover { background: var(--color-surface); }
+
+/* Acciones que no se deshacen solas (cancelar un evento). */
+.btn-secondary.btn-danger { border-color: var(--color-danger); color: var(--color-danger); }
+.btn-secondary.btn-danger:hover { background: var(--color-danger-bg); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.btn-ghost:hover { color: var(--color-link); background: var(--color-btn-soft); }
+
+/* Un boton a lo ancho puede partir su texto en dos lineas: con nowrap,
+   "Enterarme primero en Instagram" empujaba la ficha del evento fuera de la
+   pantalla en celulares de 360-375 px. */
+.btn-block { width: 100%; white-space: normal; text-align: center; padding-top: 8px; padding-bottom: 8px; }
+.btn-sm { min-height: 40px; padding: 0 14px; font-size: 0.92rem; border-radius: var(--radius-sm); }
+.btn-lg { min-height: 52px; padding: 0 28px; font-size: 1rem; }
+.btn[disabled] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+/* "Ya estás inscrito", "Cupo lleno": es un estado, no una accion. El azul a media
+   opacidad parecia un boton de plantilla que no cargo. */
+.btn-primary[disabled],
+.btn-primary[disabled]:hover { background: var(--color-surface); color: var(--color-text-muted); opacity: 1; }
+label.btn { cursor: pointer; }
+

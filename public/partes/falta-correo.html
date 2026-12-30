@@ -1,0 +1,16 @@
+<dialog class="dialog" id="falta-correo" aria-labelledby="falta-correo-titulo">
+  <form novalidate>
+    <div class="dialog-head"><h2 id="falta-correo-titulo">¿A qué correo te avisamos?</h2></div>
+    <p class="dialog-lead">Ahí te llega cuando alguien quiere montar su evento y si algo de la web falla. Sin él, nadie se entera.</p>
+    <div class="alert alert-error" role="alert" hidden></div>
+    <div class="field">
+      <label for="falta-correo-campo">Correo que revisas a diario</label>
+      <input type="email" id="falta-correo-campo" name="correo" required maxlength="120" autocomplete="email" inputmode="email">
+      <p class="field-hint">Te mandamos uno de prueba. Después lo cambias en Admin &gt; Ajustes.</p>
+    </div>
+    <div class="dialog-actions">
+      <a class="btn btn-ghost" href="/">Volver al inicio</a>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>

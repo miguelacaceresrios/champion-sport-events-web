@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Novedad — Champion Sport Events</title>
+  <meta name="description" content="Novedades de Champion Sport Events.">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado activo=/novedades -->
+
+  <main>
+    <section class="section" id="post-section" hidden>
+      <div class="container post-container post-nota">
+        <span class="detail-date" id="post-meta"></span>
+        <h1 id="post-title" class="mt-1"></h1>
+        <p id="post-author"></p>
+        <div class="detail-image" id="post-image" hidden></div>
+        <!-- Un video de las redes se ve aqui mismo, con su reproductor (D61). -->
+        <div class="post-video" id="post-video" hidden></div>
+        <div class="prose mt-4" id="post-body"></div>
+        <!-- Una novedad que viene de un enlace (D55) lleva a la publicacion. -->
+        <a class="btn btn-secondary mt-4" id="post-link" target="_blank" rel="noopener noreferrer" hidden></a>
+
+        <!-- Quien termina de leer una nota del festival esta en el mejor
+             momento para inscribirse a la proxima fecha. Lleva al proximo
+             evento, no a la lista: la lista ya esta en el menu. Sin eventos
+             proximos no aparece (js/post-detail.js). -->
+        <section class="post-cta" id="post-cta" hidden>
+          <div>
+            <h2>¿Te animas a la próxima?</h2>
+            <p id="post-cta-texto"></p>
+          </div>
+          <a class="btn btn-primary" id="post-cta-btn" href="/eventos">Ver evento</a>
+        </section>
+
+        <!-- Otras dos notas, para seguir leyendo (D99). -->
+        <section class="post-mas" id="post-mas" aria-labelledby="post-mas-titulo" hidden>
+          <h2 id="post-mas-titulo">Más novedades</h2>
+          <div class="post-mas-lista" id="post-mas-lista"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section" id="not-found-section" hidden>
+      <div class="container">
+        <div class="empty-state">
+          <h3>Esta entrada no existe o ya no está disponible</h3>
+          <p>Puede que el enlace esté incompleto o que la nota se haya retirado.</p>
+          <a class="btn btn-primary mt-4" href="/novedades">Ver novedades</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/post-detail.js?v=28b2609c"></script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+/* 12 · Formularios del panel
+   Nuevo evento (y editar), novedades y crear cuentas en el admin.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* El boton de elegir archivo: el del navegador, gris y chico, no parecia parte
+   del sitio. */
+input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { border-color: var(--color-text); }
+
+/* --- Nuevo evento y novedades -------------------------------------------- */
+.nuevo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 28px;
+  align-items: start;
+}
+.nuevo-preview { position: sticky; top: 100px; }
+.nuevo-preview .eyebrow { margin-bottom: 10px; }
+.preview-mount .event-card { pointer-events: none; }
+.preview-mount + .field-hint { margin-top: 10px; }
+
+.novedades-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.form-card--panel { padding: 28px 32px; box-shadow: none; margin-bottom: 0; }
+/* Triple clase: ".form-card .form-section-title" se declara mas abajo y le
+   ganaba. */
+.form-card .form-section-title.form-section-title--first { margin-top: 0; padding-top: 0; border-top: none; }
+.form-lead { margin: -8px 0 20px; font-size: 0.92rem; }
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+/* Opciones a la izquierda y el boton a la derecha (nueva cuenta del admin). */
+.form-actions--split { justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+.form-actions--split .field { margin-bottom: 0; }
+/* --- Nuevo evento paso a paso (js/pasos-evento.js) ---------------------- */
+/* Sin JavaScript no hay pasos: se ve todo seguido y la barra y los botones
+   de Atras/Siguiente no aparecen. */
+.pasos-nav,
+.paso-control { display: none; }
+form:not(.pasos-activo) .paso + .paso { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--color-border); }
+
+/* Barra de progreso: un tramo por paso. Se llena el actual y los que ya
+   estan listos; uno que se salto o al que le falta algo queda gris. */
+.pasos-activo .pasos-nav {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 26px;
+  padding: 0;
+  list-style: none;
+  scroll-margin-top: 100px;
+}
+.pasos-nav li { flex: 1 1 0; min-width: 0; }
+.pasos-nav button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 8px;
+  width: 100%;
+  padding: 0 0 4px;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pasos-nav button::before {
+  content: '';
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  transition: background-color 0.3s ease;
+}
+.pasos-nav button.is-hecho::before,
+.pasos-nav li.is-actual button::before { background: var(--color-btn-bg); }
+.pasos-num {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.pasos-nombre {
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pasos-nav button:hover { color: var(--color-text); }
+.pasos-nav button:hover .pasos-num { border-color: var(--color-btn-bg); }
+.pasos-nav button.is-hecho .pasos-num {
+  border-color: transparent;
+  background: var(--color-btn-soft);
+  color: var(--color-link);
+}
+.pasos-nav button[aria-current="step"] { color: var(--color-text); }
+.pasos-nav button[aria-current="step"] .pasos-num {
+  border-color: var(--color-btn-bg);
+  background: var(--color-btn-bg);
+  color: #ffffff;
+}
+.pasos-nav button:focus-visible { outline: 2px solid var(--color-link); outline-offset: 4px; border-radius: 4px; }
+
+/* Un bloque a la vez. Entra deslizandose desde el lado hacia donde se va. */
+.pasos-activo .paso:not(.is-actual) { display: none; }
+/* En escritorio todos los bloques miden como el mas alto (Lo basico), asi
+   "Siguiente" no cambia de sitio y se puede avanzar sin buscarlo. */
+@media (min-width: 961px) {
+  .pasos-activo .paso { min-height: 402px; }
+}
+.paso .form-section-title:focus { outline: none; }
+.paso.is-entrando { animation: paso-adelante 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.paso.is-entrando[data-direccion="atras"] { animation-name: paso-atras; }
+@keyframes paso-adelante { from { opacity: 0; transform: translateX(28px); } }
+@keyframes paso-atras { from { opacity: 0; transform: translateX(-28px); } }
+
+/* El campo que falta, marcado hasta que se escribe en el. */
+.pasos-activo .field [aria-invalid="true"] { border-color: var(--color-danger); outline-color: var(--color-danger); }
+
+/* Atras / Siguiente / Publicar, con el contador a la izquierda. */
+.pasos-activo .pasos-acciones { flex-wrap: wrap; align-items: center; gap: 10px; }
+.pasos-activo .paso-control { display: inline-flex; }
+.pasos-contador { margin-right: auto; font-size: 0.85rem; color: var(--color-text-muted); }
+.pasos-acciones .btn { min-height: 48px; }
+
+.field--plain { min-width: 0; margin: 0 0 14px; padding: 0; border: none; }
+.field--plain .field-hint { margin-top: 10px; }
+.alert .link-btn { margin-left: 4px; color: inherit; }
+
+/* Categoria rapida dentro del formulario de nuevo evento. */
+.quick-cat {
+  margin: 4px 0 18px;
+  padding: 14px 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-page);
+}
+
+.quick-cat-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.quick-cat-row > input,
+.quick-cat-row > select,
+.quick-cat-size input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: 0.92rem;
+}
+
+.quick-cat-row > input { flex: 1 1 200px; min-width: 0; }
+.quick-cat-row > select { flex: 0 0 auto; }
+.quick-cat-size { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; white-space: nowrap; }
+.quick-cat-size input { width: 64px; text-align: center; }
+.quick-cat-row .btn { min-height: 44px; }
+.quick-cat .field-hint { margin-top: 8px; }
+
+/* En el editor: que cambia para quien se inscribe en equipos o parejas. */
+.cat-mode-hint { margin-top: 10px; }
+
+/* Titulo de un grupo de opciones, con la letra de las etiquetas. */
+.field-legend { display: block; padding: 0; margin-bottom: 8px; font-size: 0.92rem; font-weight: 600; }
+.field-legend-note { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 400; color: var(--color-text-muted); }
+
+/* Ayuda debajo del texto de una casilla, alineada con ese texto. */
+
+/* Tres campos en una fila (nueva cuenta del admin). */
+.field-row.field-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* minmax(0, 1fr) y no 1fr: con 1fr la columna crecia hasta el ancho minimo
+   de la tabla de novedades (640px) y el panel se desbordaba en el celular. */
+@media (max-width: 960px) {
+  .nuevo-layout,
+  .novedades-layout { grid-template-columns: minmax(0, 1fr); }
+  .nuevo-preview { position: static; max-width: 380px; }
+  .field-row.field-row--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  /* minmax(0, ...) y min-width: 0: sin esto la tira de categorias empuja la
+     columna al ancho de todo su contenido y la pagina se desborda de lado. */
+  .cat-layout { grid-template-columns: minmax(0, 1fr); }
+  .cat-sidebar { position: static; min-width: 0; }
+  /* La lista pasa a una tira que se desliza de lado, para que el editor no
+     quede enterrado debajo de veinte categorias. */
+  .cat-lista {
+    flex-direction: row;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .cat-lista > li { flex: 0 0 auto; }
+  .cat-item { width: auto; max-width: 230px; border-color: var(--color-border); }
+  .cat-item--nueva { margin-top: 0; height: 100%; }
+}
+
+@media (max-width: 720px) {
+  .kpi { min-width: 0; }
+  .panel-intro .header-actions { width: 100%; }
+  .panel-intro .header-actions .btn { flex: 1 1 140px; }
+  .cat-card { padding: 18px 16px; }
+  .cat-inicio { padding: 22px 16px; }
+  .form-card--panel { padding: 22px 18px; }
+
+  /* Cada subcategoria pasa a ser una tarjetita: nombre y acciones arriba,
+     rama, edad y cupo abajo. Sin cabecera de columnas, los campos llevan
+     borde y la edad su propia etiqueta. */
+  .sub-row--head { display: none; }
+  .sub-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "nombre acciones"
+      "rama cupo"
+      "edad edad";
+    gap: 8px;
+    padding: 12px;
+  }
+  .sub-handle { display: none; }
+  .sub-nombre { grid-area: nombre; }
+  .sub-acciones { grid-area: acciones; justify-self: end; }
+  .sub-rama { grid-area: rama; }
+  .sub-cupo { grid-area: cupo; }
+  .sub-edad { grid-area: edad; gap: 6px; }
+  .sub-edad-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); margin-right: 4px; }
+  .sub-row input,
+  .sub-row select { border-color: var(--color-border); }
+  .sub-add .btn { padding: 0 14px; }
+
+  .cat-head-actions { width: 100%; justify-content: flex-end; }
+  .dialog { padding: 20px 16px; }
+  .dialog-actions .btn { flex: 1 1 auto; }
+  .toast { bottom: 16px; width: max-content; }
+  .field-row.field-row--3 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* La imagen del evento elegida o ya subida (D47): una vista chica, entera y
+   sin recortar, para saber que es la correcta antes de guardar. */
+.image-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  margin-top: 10px;
+  object-fit: contain;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.image-preview + .link-btn { margin-top: 8px; }
+
+/* Panel > Patrocinadores (D73). El logo va sobre blanco, como en la web. */
+.image-preview--logo { max-height: 120px; padding: 8px; background: #ffffff; }
+
+.patro-lista { display: grid; gap: 10px; }
+
+.patro-fila {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px 14px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.patro-fila.is-oculto :is(.patro-logo, .patro-datos) { opacity: 0.55; }
+
+.patro-logo {
+  display: flex;
+  aspect-ratio: 5 / 3;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+.patro-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Panel > Novedades: cada fila es el titulo y debajo sus botones. Tres botones al
+   lado del titulo no cabian en esta columna y la tabla se salia de lado. */
+#posts-table thead { display: none; }
+#posts-table,
+#posts-table tbody,
+#posts-table tr,
+#posts-table td { display: block; }
+#posts-table td { border: none; padding-bottom: 0; }
+#posts-table td.cell-actions { padding: 6px 8px 10px; text-align: left; }
+#posts-table tr + tr { border-top: 1px solid var(--color-border); }
+
+.patro-datos { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.patro-acciones { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Panel > Quejas (D79). */
+.quejas-lista { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.queja {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+.queja-cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.queja-radicado { display: block; font-size: 1.05rem; }
+.queja-quien { margin: 0; overflow-wrap: anywhere; }
+.interesado-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.queja-mensaje { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.queja-responder { display: grid; gap: 8px; justify-items: start; margin-top: 4px; }
+.queja-responder textarea { width: 100%; }
+.queja-respuesta { padding-top: 10px; border-top: 1px solid var(--color-border); }
+
+/* Inscritos: lo que la organizacion hace a mano (D79). */
+.reg-cambiar { display: block; margin-top: 6px; }
+.cambio-bloque { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--color-border); }
+.cambio-bloque .field { margin-bottom: 10px; }
+.chart-sheet--visitas { margin-bottom: 20px; }
+
+/* Admin > Ajustes: los dos formularios lado a lado y a todo lo ancho, como las
+   demas pestañas. Antes eran una columna angosta y muy larga en medio de la
+   pantalla. */
+#panel-ajustes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+#panel-ajustes .form-card { max-width: none; margin: 0; }
+/* Despues de la regla de arriba, o ella le gana: en celular quedaban dos columnas
+   encimadas. */
+@media (max-width: 960px) {
+  #panel-ajustes { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* El enlace de una novedad y su boton "Traer", en la misma linea (D55). */
+.campo-enlace { display: flex; gap: 8px; }
+.campo-enlace input { flex: 1; min-width: 0; }
+
+/* Panel > Interesados (D102): abrir la cuenta ahi mismo y en que va cada organizador. */
+.interesado-cuenta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.interesado-cuenta label,
+.interesado-cuenta p { flex: 1 0 100%; margin: 0; font-size: 0.95rem; color: var(--color-text); }
+.interesado-cuenta label { font-weight: 700; }
+.interesado-cuenta input { flex: 1 1 220px; min-width: 0; }
+.organizadores-bloque { margin-top: 28px; }
+
+/* Los primeros pasos de un organizador (D102): el que sigue resalta y lleva el boton. */
+.pasos-inicio ol { margin: 0; padding: 0; list-style: none; }
+.pasos-inicio li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--color-border); color: var(--color-text-muted); }
+.pasos-inicio li strong { font-size: 1.02rem; }
+.pasos-inicio li.is-actual { color: var(--color-text); }
+.pasos-inicio .pasos-num { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--color-border); border-radius: 50%; font-weight: 700; }
+.pasos-inicio .is-actual .pasos-num { border-color: var(--color-text); background: var(--color-text); color: var(--color-bg); }
+.pasos-inicio .is-hecho .pasos-num { color: var(--color-success); border-color: currentColor; }
+@media (max-width: 480px) {
+  .pasos-inicio li .btn { grid-column: 2; justify-self: start; margin-top: 6px; }
+}

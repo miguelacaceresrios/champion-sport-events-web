@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eventos — Champion Sport Events</title>
+  <meta name="description" content="Todos los eventos publicados en Champion Sport Events: fechas, cupos y precios en un solo lugar.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Eventos — Champion Sport Events">
+  <meta property="og:description" content="Todos los eventos publicados en Champion Sport Events.">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado activo=/eventos -->
+
+  <main>
+    <!-- Lo que hicimos y lo que viene (D89): el que sigue en grande y
+         debajo los realizados. Los llena js/events.js. -->
+    <section class="anos anos--pagina">
+      <div class="container anos-cabeza">
+        <h1 class="titular">Eventos</h1>
+        <p>Las próximas fechas y las ediciones que ya corrimos.</p>
+      </div>
+      <div class="anos-fila" id="eventos-fila" aria-live="polite"></div>
+    </section>
+
+    <!-- Los demas por venir, si hay mas de uno. -->
+    <section class="section" id="mas-fechas" aria-labelledby="mas-fechas-titulo" hidden>
+      <div class="container">
+        <div class="section-header"><h2 id="mas-fechas-titulo">Más fechas</h2></div>
+        <div class="filter-chips" id="event-filters" role="group" aria-label="Filtrar por disciplina" hidden></div>
+        <div class="event-grid" id="event-grid"></div>
+      </div>
+    </section>
+
+    <!-- Los realizados que no caben arriba. -->
+    <section class="section section-alt" id="realizados" aria-labelledby="realizados-titulo" hidden>
+      <div class="container">
+        <div class="section-header"><h2 id="realizados-titulo">Otros que ya hicimos</h2></div>
+        <div class="past-card-grid" id="past-events-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/carriles.js?v=189db87c"></script>
+  <script src="js/events.js?v=e04893ac"></script>
+</body>
+</html>

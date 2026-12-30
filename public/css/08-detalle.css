@@ -1,0 +1,561 @@
+/* 08 · Detalle de un evento
+   Ficha del evento (precio, cupos, qué incluye, categorías) y la nota de una
+   novedad.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* Banda de marca cuando el evento no tiene foto propia. */
+.detail-image-inner {
+  position: relative;
+  aspect-ratio: 16 / 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Lo que incluye la inscripcion: llena la columna izquierda del detalle, que
+   antes quedaba casi vacia, con lo que mas se pregunta antes de pagar. */
+.includes-box {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-border);
+}
+
+.includes-box h2 { font-size: 1.2rem; margin-bottom: 16px; }
+
+/* Una columna con filetes, como la lista de un kit: antes eran dos columnas
+   con palomitas azules y un hueco grande entre una cosa y la otra. */
+.includes-box ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.includes-box li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+/* Categorias del evento, debajo de lo que incluye: en cual entrar se decide
+   antes de abrir el formulario. */
+.divisions-box {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-border);
+}
+
+.divisions-box h2 { font-size: 1.2rem; margin-bottom: 16px; }
+.divisions-list { display: grid; gap: 12px; }
+
+.division {
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.division-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.division-head h3 { font-size: 1.1rem; }
+
+.division-mode {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+
+.division-desc { margin-top: 4px; font-size: 0.9rem; }
+
+.division-subs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.division-subs li {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.division-subs strong { color: var(--color-text); }
+.division-subs span { font-size: 0.78rem; color: var(--color-text-muted); }
+
+/* Detail page */
+.detail-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.detail-panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 24px;
+  background: var(--color-bg);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 96px;
+}
+
+/* Llenando el formulario el panel es mas alto que la pantalla: deja de seguirla
+   y baja con la pagina, o el final quedaba fuera de alcance en un portatil. */
+.detail-panel.is-inscribiendo { position: static; }
+
+/* Precio con su etiqueta, igual que en el hero del inicio. */
+.panel-price-label {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.panel-price {
+  margin: 2px 0 18px;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--color-text);
+}
+
+/* Lugar junto al titulo, con el mismo pin del hero. */
+.detail-place {
+  margin-top: 10px;
+  font-size: 1rem;
+}
+.detail-main .prose { margin-top: 24px; }
+
+/* Avisos debajo del boton ("Ya estás inscrito", "Evento cancelado"). */
+.panel-hint {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.panel-hint:empty { display: none; }
+
+/* Quien organiza y a quien preguntar: lo ultimo del panel. */
+.panel-foot {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.panel-foot strong { color: var(--color-text); font-weight: 700; }
+
+/* Fecha encima del titulo del evento: con el dia de la semana. */
+.detail-date {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+
+/* El reglamento del evento: un renglon entre filetes, encima del boton de
+   inscribirse, para que se lea antes. */
+.rules-link {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.rules-link-title { font-weight: 800; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.rules-link:hover .rules-link-title { text-decoration-thickness: 2px; }
+.rules-link-sub { font-size: 0.82rem; color: var(--color-text-muted); }
+
+/* Cupos en el panel (D64): cuantos quedan arriba y debajo la barra de
+   bloques de la tarjeta grande (.barra-cupos, css/04-eventos.css). Con pocos,
+   todo en ambar. */
+.spots-meter { margin: 0 0 20px; }
+
+.spots-meter-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.spots-meter-nota { font-weight: 600; }
+.spots-meter.is-low .spots-meter-text { color: var(--color-warning); }
+.spots-meter.is-low .barra-cupo.is-on { background: var(--color-warning); }
+.spots-meter.con-gente .spots-meter-nota { color: var(--color-success); }
+
+/* La camiseta oficial (D66): una vitrina oscura en cualquier tema, como una
+   pantalla de seleccion de personaje. La prenda va suelta, de frente y de
+   espalda, sobre una franja diagonal del color del modelo elegido
+   (--camiseta-tinta), que entra desde el borde de la pagina como en un afiche.
+   Lo elegido se invierte a blanco, sin azul. */
+.camiseta {
+  --camiseta-tinta: #4db5f2;
+  position: relative;
+  /* Al llegar por #camiseta, el encabezado fijo no tapa el titulo. */
+  scroll-margin-top: 80px;
+  padding: clamp(36px, 5vw, 64px) 0;
+  overflow: hidden;
+  border-top: 1px solid #26262b;
+  background: #0b0b0d;
+  color: #f4f4f5;
+}
+.camiseta-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; margin-bottom: 20px; }
+.camiseta-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 1.6rem + 3vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.camiseta-vitrina { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: clamp(20px, 3vw, 44px); align-items: center; }
+.camiseta-escena {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 2%;
+}
+.camiseta-fondo {
+  position: absolute;
+  top: 50%;
+  right: -3%;
+  left: -100vw;
+  z-index: -1;
+  height: 46%;
+  transform: translateY(-50%) skewY(-5deg);
+  background: var(--camiseta-tinta);
+  opacity: 0.2;
+  transition: background 0.3s ease;
+  pointer-events: none;
+}
+.camiseta-prenda { display: block; width: 100%; height: auto; }
+
+.camiseta-compra { display: grid; gap: 16px; }
+.camiseta-grupo { min-width: 0; margin: 0; padding: 0; border: 0; }
+.camiseta-grupo legend,
+.camiseta-etiqueta {
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b4b4bb;
+}
+.camiseta-grupo legend { margin-bottom: 8px; }
+.camiseta-modelos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.camiseta-tallas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.camiseta-opcion { position: relative; display: block; cursor: pointer; }
+.camiseta-opcion input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.camiseta-opcion span {
+  display: grid;
+  gap: 2px;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1px solid #3a3a41;
+  border-radius: 4px;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.camiseta-opcion--talla span { place-items: center; padding: 12px 0; font-family: var(--font-display); font-size: 1.15rem; }
+.camiseta-opcion strong { font-family: var(--font-display); font-size: 1.1rem; font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
+.camiseta-opcion small { font-size: 0.8rem; color: #b4b4bb; }
+.camiseta-opcion em { font-style: normal; font-weight: 700; }
+.camiseta-opcion:hover span { border-color: #ffffff; }
+.camiseta-opcion.is-agotada { cursor: not-allowed; }
+.camiseta-opcion.is-agotada span { border-color: #26262b; color: #6a6a72; text-decoration: line-through; }
+.camiseta-opcion input:checked + span { border-color: #ffffff; background: #ffffff; color: #0b0b0d; }
+.camiseta-opcion input:checked + span small { color: #4a4a52; }
+.camiseta-opcion input:focus-visible + span { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+.camiseta-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+.camiseta-contador { display: inline-grid; grid-template-columns: 40px 40px 40px; align-items: center; text-align: center; }
+.camiseta-contador button {
+  height: 40px;
+  border: 1px solid #3a3a41;
+  border-radius: 4px;
+  background: none;
+  color: #ffffff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.camiseta-contador button:hover:not(:disabled) { border-color: #ffffff; }
+.camiseta-contador button:disabled { opacity: 0.35; cursor: default; }
+.camiseta-contador output { font-weight: 700; }
+.camiseta-entrega { font-weight: 700; color: #ffffff; }
+.camiseta-total { padding-top: 12px; border-top: 1px solid #26262b; }
+.camiseta-total strong { font-family: var(--font-display); font-size: 1.9rem; font-weight: 400; color: #ffffff; }
+.camiseta-error { margin: 0; color: #ff9d9d; }
+.camiseta-pista { margin: -6px 0 0; font-size: 0.85rem; line-height: 1.5; text-align: center; color: #b4b4bb; }
+.camiseta-nota { margin: 12px 0 0; color: #b4b4bb; }
+.camiseta-resultado { color: var(--color-text); }
+
+@media (max-width: 860px) {
+  .camiseta-vitrina { grid-template-columns: 1fr; }
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 800;
+  transition: background 0.15s ease;
+}
+
+.share-btn:hover { background: var(--color-surface); }
+
+/* Estado del evento cuando ya no hay inscripcion (evento realizado, o
+   anunciado). Texto solo: hasta el 26 de octubre era una caja gris dentro de
+   la tarjeta, una caja dentro de otra. */
+.detail-panel .panel-status {
+  margin-top: 0;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* "Enterarme primero en Instagram" va debajo del aviso: antes se tocaban. */
+#notify-btn { margin-top: 12px; }
+
+/* Solo existe en celular; en escritorio el panel ya acompana al scroll. */
+.sticky-cta { display: none; }
+
+.prose { color: var(--color-text); white-space: pre-line; }
+
+/* Entrada de novedades */
+.post-container { max-width: 760px; }
+.post-container h1 { font-size: clamp(1.9rem, 1.6rem + 1.1vw, 2.5rem); margin-bottom: 14px; }
+.post-container h2 { font-size: clamp(1.3rem, 1.2rem + 0.5vw, 1.6rem); margin-bottom: 10px; }
+/* Al llegar por #devoluciones, el encabezado fijo no tapa el titulo. */
+.post-container h2[id] { scroll-margin-top: 96px; }
+.post-container p + p { margin-top: 12px; }
+.post-container .detail-image { margin-top: 22px; }
+/* Solo los enlaces dentro del texto. Antes la regla tomaba cualquier enlace
+   de la pagina: "Volver a novedades" salia azul aqui y gris en el detalle de
+   un evento, y el boton del cierre necesitaba un parche para seguir blanco. */
+.post-container :is(p, li) a,
+.prose a { color: var(--color-link); }
+
+/* Cierre de cada nota: lleva a los eventos. */
+.post-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  margin-top: 48px;
+  padding: 28px 30px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.post-container .post-cta h2 { margin-bottom: 4px; }
+
+/* El video de una novedad de las redes (D61), con su reproductor. Uno vertical
+   (TikTok, un reel) no ocupa todo el ancho: se veria gigante. */
+.post-video { width: 100%; margin-top: 24px; overflow: hidden; border-radius: var(--radius); background: #000; }
+.post-video--vertical { max-width: 420px; margin-left: auto; margin-right: auto; }
+.post-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* --- Pago (D56) ------------------------------------------------------------------
+   Debajo del precio: lo que suma el equipo y con que se paga. Pegado al
+   precio, que ya trae su aire debajo. */
+.panel-price-notas { display: grid; gap: 2px; margin: -12px 0 18px; }
+.panel-price-notas p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--color-text-muted); }
+.panel-price-notas p:first-child:not([hidden]) { font-weight: 700; color: var(--color-text); }
+
+/* Debajo del boton de pagar: a donde lleva y que pasa con el cupo. */
+.enroll-pay-hint { margin: 10px 0 0; font-size: 0.82rem; line-height: 1.45; text-align: center; color: var(--color-text-muted); }
+
+/* La boleta: el resumen antes de pagar y la confirmacion despues, con el mismo
+   dibujo. Como la boleta de una carrera: el evento arriba, una linea picada,
+   lo que se compro y el total en grande. Despues de pagar le cae el sello. */
+.boleta {
+  position: relative;
+  margin: 4px 0 16px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.boleta-cabeza { padding: 16px 18px 14px; border-bottom: 1px dashed var(--color-border); }
+/* Con sello, la cabeza le deja su lugar a la derecha. */
+.boleta--sellada .boleta-cabeza { padding-right: 132px; }
+
+.boleta-kicker {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.boleta-titulo {
+  margin: 4px 0 0;
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+.boleta-cuando { margin: 4px 0 0; font-size: 0.88rem; line-height: 1.45; color: var(--color-text-muted); }
+
+.boleta-filas { margin: 0; padding: 2px 18px; }
+.boleta-filas > div {
+  display: grid;
+  grid-template-columns: 6.2rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.boleta-filas > div:last-child { border-bottom: 0; }
+
+.boleta-filas dt {
+  padding-top: 2px;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.boleta-filas dd { margin: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+/* Lo que todavia falta llenar se ve apagado, no como un dato. */
+.boleta-filas .is-tenue dd { font-weight: 400; color: var(--color-text-muted); }
+
+.boleta-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 18px 16px;
+  border-top: 2px solid var(--color-text);
+}
+
+.boleta-total span {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.boleta-total strong {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* El sello cae cuando el servidor confirma como quedo el pago: es la
+   confirmacion misma, no un adorno. Quien pidio menos movimiento lo ve ya
+   puesto. */
+.boleta-sello {
+  position: absolute;
+  top: 20px;
+  right: 14px;
+  padding: 5px 10px 3px;
+  border: 3px solid currentColor;
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  animation: boleta-sellar 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.35s both;
+}
+.boleta-sello--ok { color: var(--color-success); }
+.boleta-sello--proceso { color: var(--color-warning); }
+
+@keyframes boleta-sellar {
+  from { opacity: 0; transform: rotate(-8deg) scale(1.8); }
+  to { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boleta-sello { animation: none; }
+}
+
+/* Los resultados del evento (D98): puesto, quien y su marca, en un renglon tambien en celular. */
+.resultados { padding: 56px 0 72px; border-top: 1px solid var(--color-border); scroll-margin-top: 80px; }
+.resultados-titulo { margin: 0 0 28px; font: 400 clamp(2.4rem, 1.6rem + 3vw, 4rem)/1.05 var(--font-display); text-transform: uppercase; }
+.resultados-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 4px 20px; max-width: 720px; }
+.resultados-marca { margin: 12px 0 8px; color: var(--color-text-muted); font-weight: 700; text-align: right; }
+.resultados-lista { margin: 0 0 24px; padding: 0; list-style: none; }
+.resultado { display: grid; grid-template-columns: minmax(2.4ch, auto) minmax(0, 1fr) auto; gap: 18px; align-items: center; min-height: 68px; padding: 10px 0; border-top: 1px solid var(--color-border); }
+.resultado:last-child { border-bottom: 1px solid var(--color-border); }
+.sin-puesto .resultado { grid-template-columns: minmax(0, 1fr) auto; }
+.resultado-puesto { min-width: 3.2rem; font: 400 1.9rem/1 var(--font-display); }
+.resultado-quien strong { display: block; font-size: 1.08rem; line-height: 1.3; overflow-wrap: anywhere; }
+.resultado-quien span { color: var(--color-text-muted); font-size: .95rem; }
+.resultado-marca { font: 600 1.25rem/1 var(--font-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 480px) { .resultado { gap: 10px; } .resultado-puesto { min-width: 2.4rem; font-size: 1.6rem; } .resultado-marca { font-size: 1.1rem; } #resultados-mas { width: 100%; } }
+
+/* Una nota abierta (D99): titulo y foto a lo grande, y el texto en una columna comoda. */
+.post-container.post-nota { max-width: 1080px; }
+.post-nota h1 { max-width: 14em; font: 400 clamp(2.8rem, 1.6rem + 5vw, 5.8rem)/1.04 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+.post-nota .detail-date { display: block; margin-bottom: 16px; }
+/* La foto entera: con el recorte de los eventos se perdian las cabezas. */
+.post-nota .detail-image { margin-top: 32px; height: auto; max-height: none; aspect-ratio: auto; }
+.post-nota .detail-image img { display: block; width: 100%; height: auto; max-height: 86vh; object-fit: contain; }
+.post-nota .prose { max-width: 680px; margin-top: 36px; font-size: 1.25rem; line-height: 1.65; }
+.post-mas { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--color-border); }
+.post-nota .post-mas h2 { margin-bottom: 24px; font: 400 clamp(1.8rem, 1.4rem + 1.4vw, 2.6rem)/1.1 var(--font-display); text-transform: uppercase; }
+.post-mas-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 28px; }
+.post-mas-lista a { color: var(--color-text); text-decoration: none; }
+.post-mas-lista img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 30%; border-radius: var(--radius); }
+.post-mas-lista strong { display: block; margin-top: 12px; font: 600 1.3rem/1.25 var(--font-heading); }
+.post-mas-lista a:hover strong { text-decoration: underline; text-underline-offset: 4px; }

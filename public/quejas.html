@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quejas y reclamos — Champion Sport Events</title>
+  <meta name="description" content="Haz una petición, queja o reclamo y consulta cómo va con tu número de radicado.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Quejas y reclamos — Champion Sport Events">
+  <meta property="og:description" content="Haz una petición, queja o reclamo y consulta cómo va.">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado -->
+
+  <main>
+    <!-- Cada solicitud recibe un radicado con fecha y hora (D79, Ley 1480, art. 50).
+         Lo maneja js/quejas.js y la organizacion responde en Panel > Quejas. -->
+    <article class="legal">
+      <header class="legal-cabeza">
+        <div class="container">
+          <h1>Quejas y reclamos</h1>
+          <p class="legal-bajada">Haz una petición, una queja o un reclamo, o pide un retracto o una devolución.</p>
+          <ul class="legal-corto">
+            <li><strong>Recibes un radicado.</strong> Con fecha y hora, para consultar cómo va.</li>
+            <li><strong>Máximo 15 días hábiles.</strong> La respuesta te llega al correo.</li>
+            <li><strong>Si procede una devolución,</strong> te llega en máximo 15 días calendario.</li>
+          </ul>
+        </div>
+      </header>
+      <div class="container legal-quejas">
+        <form class="form-card form-card--inline quejas-form" id="queja-form" novalidate>
+          <div class="alert alert-error" role="alert" id="queja-alert" hidden></div>
+
+          <fieldset class="field field--plain">
+            <legend class="field-legend">Qué quieres hacer</legend>
+            <div class="radio-group">
+              <label class="radio-option"><input type="radio" name="tipo" value="peticion" checked> Petición</label>
+              <label class="radio-option"><input type="radio" name="tipo" value="queja"> Queja</label>
+              <label class="radio-option"><input type="radio" name="tipo" value="reclamo"> Reclamo</label>
+              <label class="radio-option"><input type="radio" name="tipo" value="retracto"> Retracto o devolución</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="queja-nombre">Tu nombre</label>
+            <input type="text" id="queja-nombre" name="nombre" required maxlength="120" autocomplete="name">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="queja-correo">Tu correo</label>
+              <input type="email" id="queja-correo" name="correo" required maxlength="160" autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="queja-telefono">Teléfono (opcional)</label>
+              <input type="tel" id="queja-telefono" name="telefono" maxlength="25" autocomplete="tel">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="queja-evento">Evento (opcional)</label>
+            <select id="queja-evento" name="evento_id">
+              <option value="">No es sobre un evento</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="queja-mensaje">Cuéntanos qué pasó</label>
+            <textarea id="queja-mensaje" name="mensaje" rows="5" required maxlength="2000" aria-describedby="queja-mensaje-ayuda"></textarea>
+            <p class="field-hint" id="queja-mensaje-ayuda">Si es un retracto o una devolución, dinos qué compraste y si quieres que te devolvamos por un medio distinto al que usaste.</p>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="queja-enviar">Enviar</button>
+          </div>
+        </form>
+
+        <div class="radicado" id="queja-radicado" role="status" tabindex="-1" hidden>
+          <p class="eyebrow">Tu radicado</p>
+          <p class="radicado-numero" id="queja-numero"></p>
+          <p id="queja-fecha"></p>
+          <p>Guárdalo: con este número y tu correo puedes ver cómo va. También te lo
+            enviamos por correo.</p>
+        </div>
+
+        <h2 class="mt-4">Consulta cómo va</h2>
+        <form class="form-card form-card--inline quejas-form" id="consulta-form" novalidate>
+          <div class="alert alert-error" role="alert" id="consulta-alert" hidden></div>
+          <div class="field-row">
+            <div class="field">
+              <label for="consulta-radicado">Radicado</label>
+              <input type="text" id="consulta-radicado" name="radicado" required maxlength="20" placeholder="PQR-2026-0001" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="consulta-correo">Tu correo</label>
+              <input type="email" id="consulta-correo" name="correo" required maxlength="160" autocomplete="email">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-secondary" type="submit" id="consulta-enviar">Consultar</button>
+          </div>
+        </form>
+        <dl class="radicado-consulta" id="consulta-resultado" hidden></dl>
+
+        <p class="mt-4">Si no quedas conforme con la respuesta, puedes acudir a la
+          <a href="https://www.sic.gov.co/" target="_blank" rel="noopener noreferrer">Superintendencia de Industria y Comercio</a>.
+          Las reglas están en los <a href="/terminos">términos y condiciones</a>.</p>
+      </div>
+    </article>
+  </main>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/quejas.js?v=9b63a391"></script>
+</body>
+</html>

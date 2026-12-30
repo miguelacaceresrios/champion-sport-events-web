@@ -1,0 +1,222 @@
+/* 10 · Panel del organizador
+   Pestañas del panel, botones con pinta de enlace y tablas del panel.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* ==========================================================================
+   Panel de organizador
+   Antes: una sola columna con dos formularios plegados encima de las tablas.
+   Ahora cada tarea tiene su pestana, y la de categorias es un editor de dos
+   columnas (lista a la izquierda, la categoria abierta a la derecha).
+   ========================================================================== */
+
+.tabs--panel .tab { white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; }
+.tab-icon { width: 15px; height: 15px; margin-right: 6px; flex-shrink: 0; }
+
+/* En el celular las pestanas no caben en una linea. Antes se deslizaban de lado
+   y "Novedades" quedaba fuera de la pantalla sin que nada lo dijera; ahora van
+   en una cuadricula de a dos, todas a la vista. "Nuevo evento", la quinta del
+   panel, va sola abajo a lo ancho. */
+@media (max-width: 720px) {
+  .tabs.tabs--panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    border-bottom: none;
+  }
+
+  .tabs--panel .tab {
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    margin: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    font-size: 0.92rem;
+  }
+
+  .tabs--panel .tab[aria-selected="true"] {
+    border-color: var(--color-btn-bg);
+    box-shadow: inset 0 0 0 1px var(--color-btn-bg);
+  }
+
+  #tab-nuevo { grid-column: 1 / -1; }
+}
+
+/* El numero al lado de la pestaña, sin burbuja: hasta el 26 de octubre era
+   una pastilla que se volvia azul en la pestaña elegida. */
+.tab-count {
+  margin-left: 6px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.tab-count:empty { display: none; }
+.tab[aria-selected="true"] .tab-count { color: var(--color-brand); }
+
+.panel-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.panel-title { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.85rem); }
+.panel-intro p { max-width: 64ch; margin-top: 6px; }
+.panel-subtitle { font-size: 1.15rem; margin-bottom: 12px; }
+
+/* Boton con pinta de enlace: acciones chicas dentro de un texto o una celda. */
+.link-btn {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-btn:hover { text-decoration-thickness: 2px; }
+/* Accion secundaria que se repite en cada fila ("Asignar"): mas callada. */
+.link-btn--quiet { color: var(--color-text-muted); font-weight: 700; text-decoration-style: dotted; }
+.link-btn--quiet:hover { color: var(--color-link); text-decoration-style: solid; }
+
+.icono { display: inline-flex; flex-shrink: 0; }
+.icono svg { width: 18px; height: 18px; }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.icon-btn svg { width: 17px; height: 17px; }
+.icon-btn:hover:not([disabled]) { background: var(--color-btn-soft); color: var(--color-link); }
+.icon-btn[disabled] { opacity: 0.3; cursor: default; }
+.icon-btn--danger:hover:not([disabled]) { background: var(--color-danger-bg); color: var(--color-danger); }
+
+.btn-ghost--danger:hover { color: var(--color-danger); background: var(--color-danger-bg); }
+
+/* --- Tablas del panel ---------------------------------------------------- */
+.table--card { background: var(--color-bg); }
+.table--card td { vertical-align: middle; }
+
+/* Tablas anchas: se desplazan dentro de su caja, la pagina no. position:
+   relative hace falta para que lo que va posicionado adentro (el texto
+   oculto "Acciones") tambien quede recortado: sin esto se escapaba y estiraba
+   la pagina del panel a 762px en el celular. Las reglas especificas llevan
+   doble clase porque antes la general, declarada mas abajo, les ganaba. */
+.table-wrap { position: relative; overflow-x: auto; margin-bottom: 24px; }
+.table-wrap .table { min-width: 640px; }
+.table-wrap.table-wrap--fit .table { min-width: 0; }
+/* En celular esta tabla pasa a tarjetas (.table--stack) y no necesita ancho. */
+@media (min-width: 681px) {
+  .table-wrap .table.table--eventos { min-width: 900px; }
+  /* Inscritos: hasta nueve columnas (con categoria y equipo). Con menos aire
+     a los lados caben sin desplazarse en una pantalla normal. */
+  .table--dense th,
+  .table--dense td { padding-left: 10px; padding-right: 10px; }
+  .table--dense th:first-child,
+  .table--dense td:first-child { padding-left: 16px; }
+}
+
+/* Separador "Proximos" / "Ya realizados" dentro de la tabla. */
+.table .table-group th {
+  padding: 18px 16px 8px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+
+.cell-link { color: var(--color-text); font-weight: 800; text-decoration: none; }
+.cell-link:hover { color: var(--color-link); text-decoration: underline; text-underline-offset: 3px; }
+.cell-nowrap { white-space: nowrap; }
+.cell-actions { text-align: right; }
+/* Los dos botones de cada evento, uno sobre otro y del mismo ancho: al no caber en
+   una linea, el margen del segundo lo dejaba corrido. */
+.table--eventos .cell-actions .btn { display: flex; width: 100%; }
+.table--eventos .cell-actions .btn + .btn { margin-top: 6px; }
+/* Las acciones de una fila van juntas en una linea: antes "Suspender" y
+   "Enlace de acceso" se apilaban y cada cuenta media casi 100px de alto. */
+.row-actions { display: inline-flex; gap: 4px; white-space: nowrap; }
+.cell-cats .link-btn { font-size: 0.9rem; }
+
+/* La mesa de control (D68): el proximo evento, como va y que falta. */
+.panel-head--corta { padding-top: 28px; padding-bottom: 24px; }
+.mesa {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding: clamp(16px, 2.5vw, 26px);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-bg);
+}
+.mesa-cabeza { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; }
+.mesa-falta {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.mesa-titulo {
+  margin: 2px 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.3rem);
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+.mesa-cuando { margin: 0; color: var(--color-text-muted); }
+.mesa-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.mesa .kpi-grid { margin: 0; }
+.mesa-cupos-texto { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0; font-weight: 700; color: var(--color-text); }
+.mesa-cupos-nota { font-weight: 600; color: var(--color-success); }
+/* D82: lo nuevo, el camino a la meta y las visitas. */
+.mesa-nuevo { margin: 0; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 4px; font-size: 0.95rem; color: var(--color-text); }
+.mesa-nuevo.is-nada { color: var(--color-text-muted); }
+.mesa-camino-texto { margin: 0 0 4px; font-weight: 700; color: var(--color-text); }
+.mesa-visitas-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 8px; }
+.mesa-visitas-cabeza h4 { margin: 0; }
+.mesa-visitas-texto { margin: 0; font-size: 0.95rem; color: var(--color-text-muted); }
+.mesa-embudo { margin: 8px 0 0; font-size: 0.95rem; color: var(--color-text); }
+.mesa-visitas h4,
+.compartir-titulo,
+.mesa-hacer h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.mesa-hacer ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.mesa-hacer li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.mesa-hacer li.mesa-al-dia { font-weight: 700; color: var(--color-success); }
+tr.is-cancelled .cell-link { color: var(--color-text-muted); text-decoration: line-through; }

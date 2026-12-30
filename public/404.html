@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Página no encontrada — Champion Sport Events</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="La página que buscas no existe en Champion Sport Events.">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado -->
+
+  <main>
+    <div class="fuera">
+      <div class="container fuera-grid">
+        <div class="fuera-texto">
+          <span class="eyebrow">Fuera del recorrido</span>
+          <!-- La pista de la home, cortada: la linea llega hasta donde iba la
+               persona y ahi se acaba. Debajo, la direccion que pidio
+               (js/no-encontrada.js). -->
+          <div class="fuera-pista" aria-hidden="true">
+            <span class="fuera-codigo">404</span>
+            <span class="fuera-linea"></span>
+            <span class="fuera-ruta" id="fuera-ruta"></span>
+          </div>
+          <h1>Esta página no existe</h1>
+          <p class="fuera-bajada">Puede que el enlace esté mal escrito o que la página se haya movido.</p>
+          <div class="fuera-acciones">
+            <a class="btn btn-primary" href="/eventos">Ver eventos</a>
+            <a class="btn btn-secondary" href="/">Volver al inicio</a>
+          </div>
+        </div>
+
+        <!-- Los proximos eventos de verdad. Si no hay ninguno, no aparece. -->
+        <section class="fuera-proximos" id="fuera-proximos" aria-labelledby="fuera-proximos-titulo" hidden>
+          <h2 class="fuera-proximos-titulo" id="fuera-proximos-titulo">Próximos eventos</h2>
+          <ol class="fuera-lista" id="fuera-lista"></ol>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/no-encontrada.js?v=c2c0852a"></script>
+</body>
+</html>

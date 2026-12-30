@@ -1,0 +1,508 @@
+/* 04 · Secciones y eventos
+   Secciones, tarjetas de eventos, filtro por disciplina, eventos realizados
+   y el panel de un evento sin foto.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* Sections */
+.section {
+  padding: 84px 0;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+  gap: 16px;
+}
+
+.section-header .btn { white-space: nowrap; }
+.section-header .header-actions { align-self: center; }
+
+.section-header p { margin-top: 4px; }
+
+/* En las paginas interiores el titulo no compite con el hero de inicio. */
+.section-header h1 { font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3rem); }
+
+/* Subtitulo dentro de una pagina (Mi cuenta, cuentas del admin): titulo y
+   bajada juntos, con aire antes de lo que presentan. Antes la bajada quedaba
+   pegada al titulo, sin un solo pixel entre los dos. */
+.block-head { margin-bottom: 20px; }
+.block-head h2 { font-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.8rem); }
+.block-head p { margin-top: 4px; }
+.block-head--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+/* La primera seccion ya tiene el aire del header encima. */
+main > .section:first-child { padding-top: 56px; }
+
+/* Event cards */
+.event-grid {
+  display: grid;
+  /* 300px de minimo da tres columnas en escritorio: con menos eventos las
+     tarjetas conservan su tamano en vez de estirarse a media pagina. Con
+     min(): en un celular de 320px la tarjeta exigia mas ancho que la pantalla. */
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 24px;
+}
+
+.event-grid .empty-state {
+  grid-column: 1 / -1;
+  padding: 32px 24px;
+}
+
+/* Filtro por disciplina de la pagina de eventos. */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -12px 0 28px;
+}
+
+.chip {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 800;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.chip:hover { color: var(--color-text); border-color: var(--color-text-muted); }
+
+.chip[aria-pressed="true"] {
+  background: var(--color-btn-bg);
+  border-color: var(--color-btn-bg);
+  color: #ffffff;
+}
+
+.event-card {
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  background: var(--color-bg);
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Al pasar el cursor solo cambia el borde. La tarjeta que se levanta con
+   sombra y la foto que se acerca (hasta el 26 de octubre) son el efecto de
+   cualquier plantilla. */
+.event-card:hover { border-color: var(--color-text); }
+
+/* Misma proporcion que las tarjetas de eventos realizados: en la pagina de
+   Eventos las pasadas salian mas grandes que las proximas. */
+.event-card-image {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-soft);
+  color: var(--color-text-muted);
+  overflow: hidden;
+}
+
+.event-card-image svg { width: 36px; height: 36px; }
+.event-card-image img { width: 100%; height: 100%; object-fit: cover; }
+
+.event-card-body {
+  padding: 22px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.event-card .meta {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.event-card h3 { margin: 0; font-size: 1.4rem; letter-spacing: -0.01em; }
+
+.event-card .location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.event-card .footer-row {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+
+.price-tag {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+
+/* Evento anunciado sin inscripciones todavia: en vez del precio, el aviso
+   en el mismo lugar y con la misma letra que el precio. Hasta el 26 de
+   octubre era una pastilla celeste con un punto que latia. */
+.estado-pronto {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+/* Sin recuadro punteado: el texto y su boton, y nada mas. */
+.empty-state {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.empty-state h3 { color: var(--color-text); }
+.empty-state p { margin-top: 8px; }
+
+/* Cupos que quedan. Verde mientras sobra, ambar cuando se acaba y apagado
+   cuando ya no hay. El punto lleva el color; el texto se lee igual sin el. */
+.spots-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.spots-tag::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-brand);
+}
+
+.spots-tag--low { color: var(--color-warning); }
+.spots-tag--low::before { background: var(--color-warning); }
+.spots-tag--full::before { background: var(--color-text-muted); }
+
+/* Eventos anteriores: cards */
+.past-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 24px;
+}
+
+.past-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-bg);
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.past-card { transition: border-color 0.15s ease; }
+/* El mismo borde que las tarjetas de proximos eventos: el color del texto
+   (blanco en oscuro), no el azul de la marca. */
+a.past-card:hover { border-color: var(--color-text); }
+
+.past-card-body .meta {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.past-card-image {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  background: var(--color-primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  overflow: hidden;
+}
+
+.past-card-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.past-card-image svg { width: 36px; height: 36px; }
+
+.past-card-body { padding: 18px 20px 22px; }
+.past-card-body h3 { font-size: 1.1rem; margin-bottom: 8px; }
+.past-card-body p { margin: 0; font-size: 0.9rem; }
+
+/* Mientras llegan los datos, la grilla vacia muestra dos tarjetas fantasma.
+   Con la conexion de un pueblo, antes se veia un hueco y la pagina parecia
+   rota durante un par de segundos. */
+.event-grid:empty::before,
+.event-grid:empty::after,
+.past-card-grid:empty::before,
+.past-card-grid:empty::after {
+  content: '';
+  height: 330px;
+  border-radius: var(--radius);
+  background: var(--color-border);
+  opacity: 0.45;
+  animation: cargando 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes cargando {
+  to { opacity: 0.2; }
+}
+
+/* Cuando el evento no tiene foto: panel oscuro liso con el dibujo de su
+   disciplina en azul, no un icono de foto rota. */
+.media-empty {
+  background: var(--color-ink-soft);
+  color: var(--color-brand-light);
+}
+
+.media-empty svg { width: clamp(44px, 20%, 92px); height: auto; }
+
+/* Afiche de un evento sin foto (js/events-common.js): fondo oscuro liso, el
+   nombre de la disciplina enorme y hueco y el dibujo grande, en el color de
+   su disciplina. Es oscuro en los dos temas, como el hero. Hasta el 26 de
+   octubre llevaba bandas en diagonal y un halo de color; se quitaron con el
+   cambio a colores neutros. */
+.afiche {
+  --acento: #4f8bff;
+  container-type: inline-size;
+  color: var(--acento);
+  background: var(--color-ink-soft);
+}
+
+.afiche[data-disciplina="crossfit"] { --acento: #ff6a3d; }
+.afiche[data-disciplina="funcional"] { --acento: #a78bfa; }
+.afiche[data-disciplina="yoga"] { --acento: #2ec4b6; }
+.afiche[data-disciplina="baile"] { --acento: #d65bff; }
+.afiche[data-disciplina="ciclismo"] { --acento: #3ccf6e; }
+.afiche[data-disciplina="otro"] { --acento: #8ea2ff; }
+
+.afiche-palabra {
+  position: absolute;
+  left: 4%;
+  bottom: -0.1em;
+  font-family: var(--font-display);
+  font-size: 23cqi;
+  line-height: 0.85;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--acento) 60%, transparent);
+  pointer-events: none;
+}
+
+.afiche .afiche-dibujo {
+  position: absolute;
+  top: 12%;
+  right: 7%;
+  width: 34cqi;
+  max-width: 220px;
+  height: auto;
+  stroke-width: 1.1;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--acento) 55%, transparent));
+  transform: rotate(-6deg);
+  transition: transform 0.4s ease;
+}
+.event-card:hover .afiche-dibujo { transform: rotate(-6deg) translateX(6px) scale(1.04); }
+
+/* Encima de la fecha, como los datos de un dorsal: "NUEVO · RUNNING". Texto
+   solo, separado por un punto medio. Hasta el 26 de octubre eran dos
+   pildoras (una azul rellena y otra con borde). */
+.event-card-tags { display: flex; flex-wrap: wrap; gap: 0 8px; margin-bottom: -2px; }
+.event-card-tags > * + *::before { content: '·'; margin-right: 8px; color: var(--color-text-muted); }
+.tag-disciplina,
+.badge-nuevo {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+/* "Nuevo" se nota por el peso, no por el azul: el azul es de los botones. */
+.badge-nuevo { color: var(--color-text); font-weight: 700; }
+
+/* El proximo evento, grande, en la pagina de Eventos: en escritorio la
+   portada a la izquierda y los datos a la derecha, con la descripcion. */
+.event-card--destacado { grid-column: 1 / -1; }
+.event-card-desc { margin: 0; color: var(--color-text-muted); font-size: 0.98rem; line-height: 1.6; }
+/* El boton de cada tarjeta: toda la tarjeta es el enlace, el boton dice a
+   que se entra. Azul para inscribirse; con borde si todavia no abren. Sin
+   flecha: la flecha que se corre al pasar el mouse es de plantilla. */
+.event-card-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-sm);
+  background: var(--color-btn-bg);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease;
+}
+.event-card:hover .event-card-cta { background: var(--color-btn-bg-hover); }
+.event-card-cta--suave { background: transparent; border: 1px solid var(--color-text); color: var(--color-text); }
+.event-card:hover .event-card-cta--suave { background: var(--color-surface); }
+
+/* --- La tarjeta grande (D60) ------------------------------------------------
+   La imagen entera, sin recorte: un logo o un afiche cortado no se entiende.
+   Los datos en filas, como en la boleta del pago; abajo el precio grande con
+   "por persona" y el boton. Antes la imagen se recortaba y los datos iban en
+   renglones sueltos de letra chica. */
+.event-card--destacado .event-card-image { background: #000; }
+.event-card--destacado .event-card-image img { object-fit: contain; }
+.event-card--destacado h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 1.4rem + 1.6vw, 2.9rem);
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.destacado-datos { margin: 4px 0 0; border-top: 1px solid var(--color-border); }
+.destacado-datos > div {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.destacado-datos dt {
+  padding-top: 3px;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.destacado-datos dd { margin: 0; font-weight: 600; line-height: 1.4; color: var(--color-text); }
+.destacado-datos dd small { display: block; margin-top: 2px; font-size: 0.86rem; font-weight: 400; color: var(--color-text-muted); }
+.destacado-datos .is-pocos dd,
+.destacado-datos .is-pocos dd small { color: var(--color-warning); }
+.destacado-datos .con-gente dd small { color: var(--color-success); }
+
+/* Las barras (D62). La pista de la cuenta regresiva se llena hacia el dia de
+   la carrera. En la de cupos la gente que paga entra en verde desde la
+   izquierda, el mismo verde de "Pagado" (D65), y los encendidos son los cupos
+   libres. Al aparecer crecen y se encienden, con calma; quien pidio menos
+   movimiento las ve ya puestas. */
+.barra-pista {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin: 9px 0 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+.barra-pista-lleno {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--avance) * 100%);
+  border-radius: 2px;
+  background: var(--color-text);
+  animation: barra-crece 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+}
+.barra-cupos { display: flex; gap: 3px; margin: 9px 0 0; }
+.barra-cupo { flex: 1; height: 12px; border-radius: 1px; background: var(--color-border); }
+.barra-cupo.is-on,
+.barra-cupo.is-gente {
+  animation: cupo-enciende 0.35s ease-out both;
+  animation-delay: calc(0.3s + var(--i) * 30ms);
+}
+.barra-cupo.is-on { background: var(--color-text); }
+.barra-cupo.is-gente { background: var(--color-success-fill); }
+.is-pocos .barra-cupo.is-on { background: var(--color-warning); }
+.destacado-datos dd .barra-pista + small,
+.destacado-datos dd .barra-cupos + small { margin-top: 6px; }
+
+@keyframes barra-crece { from { width: 0; } }
+@keyframes cupo-enciende { from { opacity: 0; transform: scaleY(0.3); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-pista-lleno,
+  .barra-cupo.is-on,
+  .barra-cupo.is-gente { animation: none; }
+}
+
+.destacado-precio { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0 0; }
+.destacado-precio strong {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.destacado-precio strong.is-pronto { font-family: var(--font-heading); font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.destacado-precio span {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 861px) {
+  .event-card--destacado { flex-direction: row; }
+  .event-card--destacado .event-card-image { flex: 0 0 52%; aspect-ratio: auto; min-height: 380px; }
+  .event-card--destacado .event-card-body { padding: 34px 40px; justify-content: center; gap: 14px; }
+  .event-card--destacado .event-card-cta { align-self: flex-start; min-width: 220px; }
+}
+
+/* Solo en desarrollo (js/api.js): la pagina abierta sin su servidor. */
+.dev-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding: 12px 16px;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-bottom: 2px solid var(--color-warning);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.dev-banner a { color: inherit; font-weight: 800; }

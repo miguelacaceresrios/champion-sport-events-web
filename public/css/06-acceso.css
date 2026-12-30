@@ -1,0 +1,68 @@
+/* 06 · Acceso
+   Login, registro y medidor de la contraseña.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* --- Login y registro --------------------------------------------------------
+   Pantalla partida, sin fotos (D05): a la izquierda el titulo sobre los carriles de una
+   pista, dibujados; a la derecha el formulario, sin caja. */
+.auth-stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 640px; background: linear-gradient(90deg, var(--color-page) 45.4545%, var(--color-bg) 0); }
+
+.auth-lado { position: sticky; top: 81px; align-self: start; min-height: max(640px, calc(100vh - 81px)); padding: 72px 40px 72px max(24px, calc((100vw - 1200px) / 2 + 24px)); }
+/* El titulo y el dibujo acompanan mientras se llena el registro, que es largo. */
+.auth-lado::before { content: ""; position: absolute; inset: 360px 0 0; background: url("../images/carriles.svg") right bottom / auto 100% no-repeat; opacity: .5; }
+.auth-lado > * { position: relative; }
+
+.auth-lado h1 {
+  max-width: 7ch;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 1rem + 5.4vw, 5.6rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+.auth-lead { max-width: 30ch; margin: 18px 0 0; font-size: 1.1rem; color: var(--color-text-muted); }
+
+.auth-panel { display: flex; align-items: center; padding: 72px max(24px, calc((100vw - 1200px) / 2 + 24px)) 72px clamp(32px, 6vw, 88px); }
+.auth-form { width: 100%; max-width: 440px; }
+.auth-form--wide { max-width: 640px; }
+.auth-form .field { margin-bottom: 22px; }
+.auth-form .field label { font-size: 1rem; }
+.auth-form .field input:not([type="radio"]):not([type="checkbox"]),
+.auth-form .field select { height: 54px; border-color: var(--color-text-muted); font-size: 1rem; }
+.auth-form .field-hint { font-size: 0.94rem; }
+.auth-form .checkbox-field { font-size: 1rem; }
+.auth-form .form-section-title { margin: 30px 0 20px; padding-top: 30px; font-size: 1.5rem; }
+.auth-form .form-section-title.form-section-title--first { margin-top: 0; padding-top: 0; border-top: none; }
+.auth-form > .field-hint { margin-bottom: 16px; }
+.auth-submit { height: 56px; margin-top: 8px; font-size: 1.08rem; }
+.auth-quiet { margin: 16px 0 0; font-size: 0.94rem; text-align: center; }
+
+/* "¿Olvidaste tu contraseña?" justo debajo de la contrasena, a la derecha:
+   ahi lo busca quien no se acuerda. */
+.auth-olvido { display: block; width: fit-content; margin: 10px 0 0 auto; font-size: 0.96rem; }
+
+.auth-switch { margin: 26px 0 0; font-size: 1rem; }
+.auth-switch a { color: var(--color-link); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Medidor de la contraseña: cuatro rayas que se van llenando. */
+.pass-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; }
+.pass-meter span { height: 4px; border-radius: 2px; background: var(--color-border); transition: background 0.25s ease; }
+.pass-meter[data-nivel="1"] span:nth-child(-n + 1) { background: var(--color-danger); }
+.pass-meter[data-nivel="2"] span:nth-child(-n + 2) { background: var(--color-warning); }
+.pass-meter[data-nivel="3"] span:nth-child(-n + 3) { background: var(--color-brand); }
+.pass-meter[data-nivel="4"] span { background: var(--color-success); }
+.field-hint.hint-ok { color: var(--color-success); font-weight: 700; }
+.field-hint.field-hint--warn { color: var(--color-warning); font-weight: 700; }
+.field-hint.hint-error { color: var(--color-danger); font-weight: 700; }
+
+@media (max-width: 860px) {
+  .auth-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 0; background: var(--color-bg); }
+  .auth-lado { position: relative; top: 0; min-height: 0; padding: 32px 28px 98px; background: var(--color-page); overflow: hidden; }
+  .auth-lado::before { inset: auto 0 0; height: 78px; background-size: auto 250px; background-position: right -20px top; }
+  .auth-lado h1 { max-width: none; font-size: clamp(2.6rem, 12vw, 3.6rem); }
+  .auth-lead { margin-top: 8px; font-size: 1rem; }
+  .auth-panel { justify-content: center; padding: 32px 28px 56px; }
+}

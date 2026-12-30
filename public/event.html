@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evento — Champion Sport Events</title>
+  <meta name="description" content="Detalle del evento: fecha, lugar, cupo disponible e inscripción con pago seguro en Champion Sport Events.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Evento — Champion Sport Events">
+  <meta property="og:description" content="Detalle del evento e inscripción con pago seguro.">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado activo=/eventos -->
+
+  <main>
+    <section class="section" id="event-section" hidden>
+      <div class="container detail-layout">
+        <div class="detail-main">
+          <div class="detail-image" id="event-image" hidden></div>
+          <span class="detail-date" id="event-meta"></span>
+          <h1 id="event-title" class="mt-1"></h1>
+          <p class="detail-place" id="event-location"></p>
+          <div class="prose" id="event-description" hidden></div>
+
+          <section class="includes-box" id="event-includes" hidden>
+            <h2>Qué incluye tu inscripción</h2>
+            <ul id="includes-list"></ul>
+          </section>
+
+          <!-- Las categorias del evento, para saber en cual entrar antes de
+               abrir el formulario. -->
+          <section class="divisions-box" id="event-divisions" hidden>
+            <h2>Categorías</h2>
+            <div class="divisions-list" id="divisions-list"></div>
+          </section>
+        </div>
+
+        <!-- El panel es la ficha de compra: precio, cupos y el boton. La fecha
+             y el lugar van junto al titulo; antes salian dos veces, y el cupo
+             tres ("14 / 60 inscritos", la barra y "Quedan 46 cupos"). -->
+        <aside class="detail-panel" aria-label="Inscripción">
+          <div class="alert alert-error" role="alert" id="event-alert" hidden></div>
+
+          <!-- Quien llega por el enlace de un capitan ve a que equipo entra. -->
+          <div class="invite-banner" id="invite-banner" hidden>
+            <span class="invite-banner-label">Te invitaron a un equipo</span>
+            <strong class="invite-banner-team" id="invite-team"></strong>
+            <span class="invite-banner-sub" id="invite-sub"></span>
+          </div>
+
+          <span class="panel-price-label" id="panel-price-label">Inscripción</span>
+          <p class="panel-price" id="panel-price"></p>
+          <!-- Lo que suma el equipo completo y con que se paga (D56): el total
+               del equipo cuadra con el reglamento y la persona sabe antes de
+               empezar que paga en Mercado Pago. -->
+          <div class="panel-price-notas" id="panel-price-notas" hidden>
+            <p id="panel-price-equipo" hidden></p>
+            <p id="panel-price-poliza" hidden></p>
+            <p>Con tarjeta, PSE o Bancolombia, en Mercado Pago.</p>
+          </div>
+
+          <!-- Los cupos como en la tarjeta grande (D64): cuantos quedan y la
+               barra de bloques, que js/event-detail.js pone debajo. -->
+          <div class="spots-meter" id="panel-spots" hidden>
+            <p class="spots-meter-text">
+              <span id="panel-spots-text"></span>
+              <span class="spots-meter-nota" id="panel-spots-nota"></span>
+            </p>
+          </div>
+
+          <!-- El reglamento del evento (PDF), si tiene: se lee antes de
+               inscribirse y el formulario pide aceptarlo (js/event-detail.js). -->
+          <a class="rules-link" id="rules-link" target="_blank" rel="noopener" hidden>
+            <span class="rules-link-title">Reglamento del evento</span>
+            <span class="rules-link-sub">Léelo antes de inscribirte · PDF</span>
+          </a>
+
+          <button class="btn btn-primary btn-block" id="register-btn" type="button">Inscribirme</button>
+
+          <form class="enroll-form" id="enroll-form" novalidate hidden>
+            <h2 class="enroll-title">Datos para tu inscripción</h2>
+
+            <!-- Categorias que el organizador asigno al evento. -->
+            <div class="field" id="division-field" hidden>
+              <label for="division_id">Categoría</label>
+              <select id="division_id" name="division_id"></select>
+              <p class="field-hint" id="division-hint" hidden></p>
+              <p class="field-hint field-hint--warn" id="division-aviso" role="status" hidden></p>
+            </div>
+
+            <!-- Equipos y parejas, como una sala: el capitan crea el equipo,
+                 le pone el nombre y paga la plaza completa; los demas piden
+                 entrar con el codigo que el capitan les pasa (D67). -->
+            <div class="team-box" id="team-field" hidden>
+              <div class="segmented segmented--block" role="radiogroup" aria-label="Tu equipo">
+                <button class="segmented-opt" type="button" role="radio" aria-checked="true" data-team-mode="crear" id="team-mode-crear">Crear equipo</button>
+                <button class="segmented-opt" type="button" role="radio" aria-checked="false" data-team-mode="unirme" id="team-mode-unirme">Tengo un código</button>
+              </div>
+
+              <div class="field" id="team-create">
+                <label for="team_name" id="team-label">Nombre de tu equipo</label>
+                <input type="text" id="team_name" name="team_name" maxlength="60" autocomplete="off" placeholder="Ej: Los Imparables">
+                <p class="field-hint" id="team-hint"></p>
+              </div>
+
+              <!-- La poliza del equipo, opcional: se suma al pago del capitan
+                   y los que entran con codigo quedan cubiertos (D71). -->
+              <label class="checkbox-field checkbox-field--tight" id="poliza-field" hidden>
+                <input type="checkbox" id="poliza" name="poliza">
+                <span>Agregar póliza deportista (opcional): <strong id="poliza-valor"></strong>
+                  <span class="checkbox-note" id="poliza-cubre"></span></span>
+              </label>
+
+              <div class="field" id="team-join" hidden>
+                <label for="team_code">Código del equipo</label>
+                <input class="input-code" type="text" id="team_code" name="team_code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7P2QX">
+                <p class="field-hint" id="team-code-status" aria-live="polite">Te lo pasa tu capitán: lo tiene en Mi cuenta. No pagas nada: tu capitán ya pagó y te acepta. Después no puedes cambiarte de equipo.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="emergency_name">Contacto de emergencia</label>
+              <input type="text" id="emergency_name" name="emergency_name" required maxlength="120" placeholder="Nombre y apellido">
+            </div>
+
+            <div class="field">
+              <label for="emergency_phone">Teléfono de emergencia</label>
+              <input type="tel" id="emergency_phone" name="emergency_phone" required maxlength="25" placeholder="Con código de país">
+            </div>
+
+            <div class="field">
+              <label for="medical_notes">Alergias o condiciones médicas (opcional)</label>
+              <textarea id="medical_notes" name="medical_notes" rows="2" maxlength="500"></textarea>
+              <p class="field-hint">Solo lo ve la organización, por si necesitas atención durante el evento.</p>
+            </div>
+
+            <details class="legal-details">
+              <summary>Leer el deslinde de responsabilidad</summary>
+              <p>Declaro que participo de forma voluntaria y que estoy en condiciones
+                físicas y de salud para hacerlo. Entiendo que una actividad deportiva
+                de exigencia implica riesgos propios del esfuerzo físico y del lugar
+                donde se realiza, incluidos golpes, caídas, lesiones musculares o
+                articulares y, en casos extremos, lesiones graves.</p>
+              <p>Asumo esos riesgos, que son propios del deporte, y libero a Champion
+                Sport Events, a su personal y a los dueños del recinto de responsabilidad
+                por los daños que resulten de ellos. La organización sigue respondiendo
+                por sus obligaciones legales, como la seguridad del evento, y por los
+                daños que cause por su culpa. No renuncio a ningún derecho que me da la
+                ley.</p>
+              <p>Autorizo a la organización a prestarme o gestionarme atención médica
+                de urgencia si hace falta, y a usar para eso las indicaciones médicas
+                y el contacto de emergencia que escribí arriba.</p>
+              <p>Me comprometo a seguir las indicaciones de jueces y staff y a
+                retirarme si ellos o yo consideramos que no estoy en condiciones de
+                continuar.</p>
+            </details>
+
+            <label class="checkbox-field" id="rules-field" hidden>
+              <input type="checkbox" id="rules" name="rules">
+              <span>Leí y acepto el <a id="rules-form-link" target="_blank" rel="noopener">reglamento del evento</a>.</span>
+            </label>
+
+            <label class="checkbox-field">
+              <input type="checkbox" id="waiver" name="waiver" required>
+              <span>Leí y acepto el deslinde de responsabilidad, y autorizo el uso de mis datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
+            </label>
+
+            <!-- Lo que se va a comprar y cuanto, justo encima del boton (D56).
+                 js/event-detail.js lo llena mientras se completa el formulario. -->
+            <div id="enroll-resumen"></div>
+            <button class="btn btn-primary btn-block" type="submit" id="enroll-submit">Continuar</button>
+            <p class="enroll-pay-hint" id="enroll-pay-hint" hidden>Te llevamos a Mercado Pago para pagar con tarjeta, PSE o Bancolombia. Tu cupo queda guardado 30 minutos mientras pagas. <a href="/terminos#devoluciones" target="_blank" rel="noopener">Retracto y devoluciones</a>.</p>
+            <button class="btn btn-ghost btn-block mt-1" type="button" id="enroll-cancel">Volver</button>
+          </form>
+
+          <p class="panel-hint" id="panel-hint"></p>
+
+          <!-- Evento anunciado, sin inscripciones todavia: el boton para
+               enterarse primero cuando abran. -->
+          <a class="btn btn-primary btn-block" id="notify-btn" href="{{red:instagram}}" target="_blank" rel="noopener noreferrer" hidden>Enterarme primero en Instagram</a>
+
+          <a class="btn btn-primary btn-block" id="resultados-ir" href="" hidden>Ver resultados</a>
+
+          <!-- El album del evento (Google Fotos, Drive...). Es donde termina el
+               QR de las fotos (/fotos/<id>). -->
+          <a class="btn btn-primary btn-block photos-btn" id="photos-btn" target="_blank" rel="noopener noreferrer" hidden>
+            Ver y descargar fotos
+          </a>
+
+          <button class="share-btn" type="button" id="share-btn" hidden>
+            <span id="share-label">Compartir evento</span>
+          </button>
+
+          <div class="panel-foot">
+            <p>A cargo de <strong id="panel-organizer"></strong></p>
+            <p>¿Dudas sobre el evento?
+              <a class="link-underline" href="{{red:instagram}}" target="_blank" rel="noopener noreferrer">Escríbenos por Instagram</a></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Los resultados (D98). Los llena js/resultados.js; sin resultados no sale. -->
+    <section class="resultados" id="resultados" aria-labelledby="resultados-titulo" hidden>
+      <div class="container">
+        <h2 class="resultados-titulo" id="resultados-titulo">Resultados</h2>
+        <div class="resultados-filtros">
+          <div class="field">
+            <label for="resultados-buscar">Busca tu nombre o tu equipo</label>
+            <input type="search" id="resultados-buscar" autocomplete="off">
+          </div>
+          <div class="field" id="resultados-categoria-campo" hidden>
+            <label for="resultados-categoria">Categoría</label>
+            <select id="resultados-categoria"><option value="">Todas</option></select>
+          </div>
+        </div>
+        <p class="resultados-marca" id="resultados-marca"></p>
+        <ol class="resultados-lista" id="resultados-lista"></ol>
+        <p id="resultados-nota" role="status"></p>
+        <button class="btn btn-secondary" type="button" id="resultados-mas" hidden></button>
+      </div>
+    </section>
+
+    <!-- La camiseta oficial, que se compra aparte de la inscripcion (D66). La
+         llena js/camiseta.js; sin camiseta en el evento no sale. -->
+    <section class="camiseta" id="camiseta" aria-labelledby="camiseta-titulo" hidden>
+      <div class="container">
+        <div class="camiseta-cabeza">
+          <h2 class="camiseta-titulo" id="camiseta-titulo">Camiseta oficial</h2>
+        </div>
+        <div class="camiseta-vitrina">
+          <div class="camiseta-escena" id="camiseta-escena">
+            <span class="camiseta-fondo" aria-hidden="true"></span>
+            <img class="camiseta-prenda" id="camiseta-frente" alt="" decoding="async">
+            <img class="camiseta-prenda" id="camiseta-espalda" alt="" decoding="async">
+          </div>
+          <div class="camiseta-lado">
+            <form class="camiseta-compra" id="camiseta-compra" novalidate>
+              <fieldset class="camiseta-grupo">
+                <legend>Modelo</legend>
+                <div class="camiseta-modelos" id="camiseta-modelos"></div>
+              </fieldset>
+              <fieldset class="camiseta-grupo">
+                <legend>Talla</legend>
+                <div class="camiseta-tallas" id="camiseta-tallas"></div>
+              </fieldset>
+              <div class="camiseta-fila">
+                <span class="camiseta-etiqueta">Cantidad</span>
+                <div class="camiseta-contador">
+                  <button type="button" id="camiseta-menos" aria-label="Una menos">−</button>
+                  <output id="camiseta-cantidad" aria-live="polite">1</output>
+                  <button type="button" id="camiseta-mas" aria-label="Una más">+</button>
+                </div>
+              </div>
+              <p class="camiseta-fila">
+                <span class="camiseta-etiqueta">Entrega</span>
+                <span class="camiseta-entrega">El día del evento</span>
+              </p>
+              <p class="camiseta-fila camiseta-total">
+                <span class="camiseta-etiqueta">Total</span>
+                <strong id="camiseta-total"></strong>
+              </p>
+              <p class="camiseta-error" id="camiseta-error" role="alert" hidden></p>
+              <button class="btn btn-primary btn-block" type="submit" id="camiseta-pagar">Pagar</button>
+              <p class="camiseta-pista">Con tarjeta, PSE o Bancolombia, en Mercado Pago.<br>Se compra aparte de la inscripción. La puede comprar cualquiera.<br><a href="/terminos#devoluciones" target="_blank" rel="noopener">Retracto y devoluciones</a></p>
+            </form>
+            <div class="camiseta-resultado" id="camiseta-resultado" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de inscripcion fija abajo, solo en celular: el boton vive al
+         final de la pagina, despues de la foto, la descripcion y lo que
+         incluye. Asi el precio y la accion siempre estan a mano. -->
+    <div class="sticky-cta" id="sticky-cta" hidden>
+      <div class="sticky-cta-info">
+        <span class="sticky-cta-price" id="sticky-price"></span>
+        <span class="sticky-cta-sub" id="sticky-sub"></span>
+      </div>
+      <button class="btn btn-primary" type="button" id="sticky-register">Inscribirme</button>
+    </div>
+
+    <section class="section" id="not-found-section" hidden>
+      <div class="container">
+        <div class="empty-state">
+          <h3>Este evento no existe o ya no está disponible</h3>
+          <p>Puede que el enlace esté incompleto o que el organizador lo haya quitado.</p>
+          <a class="btn btn-primary mt-4" href="/eventos">Ver eventos disponibles</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/camiseta.js?v=fa3c5c31"></script>
+  <script src="js/event-detail.js?v=8eecbc3a"></script>
+  <script src="js/resultados.js?v=4dcb9024"></script>
+</body>
+</html>

@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de organizador — Champion Sport Events</title>
+  <meta name="description" content="Panel de organizador: publica eventos, arma tus categorías y revisa tus inscritos.">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado -->
+
+  <main>
+    <!-- Corta: los numeros van en la mesa de control, de un evento y no de
+         todos sumados, y antes empujaban las pestañas media pantalla abajo. -->
+    <section class="panel-head panel-head--corta">
+      <div class="container">
+        <h1>Panel de organizador</h1>
+        <p id="panel-sub">Cargando tus eventos...</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Antes era una sola columna con dos formularios plegados encima de
+             las tablas. Cada tarea tiene ahora su pestana y la direccion
+             (#categorias, #nuevo-evento...) recuerda en cual estabas. -->
+        <div class="tabs tabs--panel" role="tablist" aria-label="Secciones del panel">
+          <button class="tab" type="button" role="tab" id="tab-eventos" data-hash="eventos" aria-controls="panel-eventos" aria-selected="true">
+            Mis eventos <span class="tab-count" id="count-eventos"></span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-novedades" data-hash="novedades" aria-controls="panel-novedades" aria-selected="false" tabindex="-1">
+            Novedades <span class="tab-count" id="count-novedades"></span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-patrocinadores" data-hash="patrocinadores" aria-controls="panel-patrocinadores" aria-selected="false" tabindex="-1">
+            Patrocinadores <span class="tab-count" id="count-patrocinadores"></span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-quejas" data-hash="quejas" aria-controls="panel-quejas" aria-selected="false" tabindex="-1">
+            Quejas <span class="tab-count" id="count-quejas"></span>
+          </button>
+          <!-- Quien quiere montar su evento (D89). No la ve un organizador de afuera. -->
+          <button class="tab" type="button" role="tab" id="tab-interesados" data-hash="interesados" aria-controls="panel-interesados" aria-selected="false" tabindex="-1">
+            Interesados <span class="tab-count" id="count-interesados"></span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-categorias" data-hash="categorias" aria-controls="panel-categorias" aria-selected="false" tabindex="-1">
+            Categorías <span class="tab-count" id="count-categorias"></span>
+          </button>
+          <!-- Solo la ve un organizador de afuera (D88): js/cobros-panel.js. -->
+          <button class="tab" type="button" role="tab" id="tab-cobros" data-hash="cobros" aria-controls="panel-cobros" aria-selected="false" tabindex="-1" hidden>
+            Cobros
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-nuevo" data-hash="nuevo-evento" aria-controls="panel-nuevo" aria-selected="false" tabindex="-1">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Nuevo evento
+          </button>
+        </div>
+
+        <!-- Mis eventos -->
+        <div class="tab-panel" role="tabpanel" id="panel-eventos" aria-labelledby="tab-eventos">
+          <h2 class="visually-hidden">Mis eventos</h2>
+          <!-- Los primeros pasos de un organizador de afuera (D102). Se quitan solos con
+               el primer inscrito. -->
+          <section class="mesa pasos-inicio" id="primeros-pasos" aria-labelledby="primeros-pasos-titulo" hidden>
+            <div>
+              <h3 class="mesa-titulo" id="primeros-pasos-titulo">Para empezar a vender</h3>
+              <p class="mesa-cuando" id="primeros-pasos-cuantos"></p>
+            </div>
+            <ol id="primeros-pasos-lista"></ol>
+          </section>
+          <!-- La mesa de control (D68): el proximo evento, como va y que falta
+               por hacer, cada cosa con su boton. La llena js/dashboard.js. -->
+          <section class="mesa" id="mesa" aria-labelledby="mesa-titulo" hidden>
+            <div class="mesa-cabeza">
+              <div>
+                <p class="mesa-falta" id="mesa-falta"></p>
+                <h3 class="mesa-titulo" id="mesa-titulo"></h3>
+                <p class="mesa-cuando" id="mesa-cuando"></p>
+              </div>
+              <div class="mesa-botones" id="mesa-botones"></div>
+            </div>
+            <!-- Lo nuevo desde la ultima entrada (D82). -->
+            <p class="mesa-nuevo" id="mesa-nuevo" role="status" hidden></p>
+            <div class="kpi-grid" id="kpis"></div>
+            <div class="mesa-cupos" id="mesa-cupos"></div>
+            <!-- Camino a la meta (D82): lo dibuja charts.js. -->
+            <div class="mesa-camino" id="mesa-camino" hidden>
+              <p class="mesa-camino-texto" id="mesa-camino-texto"></p>
+              <div class="chart-mount" id="mesa-camino-grafica"></div>
+            </div>
+            <div class="mesa-hacer">
+              <h4>Por hacer</h4>
+              <ul id="mesa-hacer"></ul>
+            </div>
+            <!-- Las visitas de las dos ultimas semanas y el camino al pago (D82). -->
+            <div class="mesa-visitas" id="mesa-visitas" hidden>
+              <div class="mesa-visitas-cabeza">
+                <h4>Visitas a la página del evento</h4>
+                <p class="mesa-visitas-texto" id="mesa-visitas-texto"></p>
+              </div>
+              <div class="chart-mount" id="mesa-visitas-grafica"></div>
+              <p class="mesa-embudo"><span id="mesa-embudo"></span> <a class="link-underline" id="mesa-comova">Ver cómo va</a></p>
+            </div>
+            <div id="mesa-compartir"></div>
+          </section>
+
+          <!-- "14 / 60" y la barra van juntos en Inscritos: antes la columna
+               Ocupación repetia el mismo dato en porcentaje. -->
+          <div class="table-wrap">
+            <table class="table table--card table--eventos table--stack" id="events-table">
+              <thead>
+                <tr>
+                  <th>Evento</th>
+                  <th>Fecha</th>
+                  <th>Precio</th>
+                  <th>Inscritos</th>
+                  <th>Categorías</th>
+                  <th><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="events-body"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="events-empty" hidden>
+            <h3>Aún no has publicado eventos</h3>
+            <p>Cuando publiques el primero, aquí verás sus inscritos y qué tan lleno va.</p>
+            <button class="btn btn-primary mt-4" type="button" data-ir="nuevo-evento">Publicar mi primer evento</button>
+          </div>
+        </div>
+
+        <!-- Categorias -->
+        <div class="tab-panel" role="tabpanel" id="panel-categorias" aria-labelledby="tab-categorias" hidden>
+          <div class="panel-intro">
+            <div>
+              <h2 class="panel-title">Categorías de competencia</h2>
+              <p>Arma tus categorías («Open», «10K», «RX»…) y, si hace falta, divídelas en subcategorías por rama, edad o nivel. Las asignas a tus eventos y quien se inscribe elige la suya.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" type="button" id="cat-plantilla-btn">Usar plantilla</button>
+              <button class="btn btn-primary" type="button" id="cat-nueva-btn">Nueva categoría</button>
+            </div>
+          </div>
+
+          <!-- Primera vez: las plantillas a la vista. "Usar plantilla" se
+               esconde mientras tanto (abria estas mismas) y "Desde cero" ya es
+               el boton "Nueva categoría" de arriba. -->
+          <div class="cat-inicio" id="cat-inicio" hidden>
+            <h3>Empieza con una plantilla</h3>
+            <p>Son un punto de partida: después cambias nombres, edades y cupos como quieras. Si prefieres armarla a tu manera, usa «Nueva categoría».</p>
+            <div class="plantilla-grid" id="cat-plantillas-inicio"></div>
+          </div>
+
+          <!-- Los eventos que vienen como cajas: se arrastra una categoria de
+               la lista hasta su evento y queda asignada. Cada caja tambien
+               tiene un selector, para quien no quiera o no pueda arrastrar. -->
+          <section class="cat-tablero" id="cat-tablero" aria-labelledby="cat-tablero-titulo" hidden>
+            <div class="cat-tablero-head">
+              <h3 id="cat-tablero-titulo">Asignar a eventos</h3>
+              <p>Arrastra una categoría desde la lista (por su agarre <span class="cat-tablero-agarre" aria-hidden="true">⠿</span>) hasta el evento donde se compite.</p>
+            </div>
+            <div class="cat-tablero-grid" id="cat-tablero-grid"></div>
+          </section>
+
+          <div class="cat-layout" id="cat-layout" hidden>
+            <aside class="cat-sidebar" aria-label="Tus categorías">
+              <label class="visually-hidden" for="cat-buscar">Buscar categoría</label>
+              <input class="cat-buscar" type="search" id="cat-buscar" placeholder="Buscar categoría" autocomplete="off">
+              <ul class="cat-lista" id="cat-lista"></ul>
+              <!-- Se guarda solo en el servidor: ya no hace falta descargar ni
+                   importar copias, que era como se pasaban a otro equipo. -->
+              <div class="cat-respaldo">
+                <p class="cat-guardado" id="cat-guardado" role="status"></p>
+              </div>
+            </aside>
+            <div class="cat-editor" id="cat-editor"></div>
+          </div>
+        </div>
+
+        <!-- Cobros (D88): la cuenta de Mercado Pago donde le cae la plata. -->
+        <div class="tab-panel" role="tabpanel" id="panel-cobros" aria-labelledby="tab-cobros" hidden>
+          <div class="panel-intro">
+            <div>
+              <h2 class="panel-title">Cobros</h2>
+              <p>Lo que pagan tus atletas entra directo a tu cuenta de Mercado Pago. La comisión de Champion se separa sola en cada pago.</p>
+            </div>
+          </div>
+          <div class="alert alert-error" role="alert" id="cobros-alert" hidden></div>
+          <ul class="estado-lista" id="cobros-lista"></ul>
+          <div class="header-actions mt-4">
+            <button class="btn btn-primary" type="button" id="cobros-conectar" hidden>Conectar Mercado Pago</button>
+            <button class="btn btn-ghost" type="button" id="cobros-desconectar" hidden>Desconectar</button>
+          </div>
+        </div>
+
+        <!-- Nuevo evento -->
+        <div class="tab-panel" role="tabpanel" id="panel-nuevo" aria-labelledby="tab-nuevo" hidden>
+          <h2 class="visually-hidden">Nuevo evento</h2>
+          <div class="nuevo-layout">
+            <form class="form-card form-card--inline form-card--panel" id="event-form" novalidate>
+              <div class="alert alert-error" role="alert" id="form-alert" hidden></div>
+              <div class="alert alert-success" role="status" id="form-success" hidden>
+                <span id="form-success-text">Evento publicado correctamente.</span>
+                <button class="link-btn" type="button" data-ir="eventos">Verlo en mis eventos</button>
+              </div>
+
+              <!-- Editar un evento ya publicado: completar la hora, el precio o
+                   el lugar y abrir las inscripciones. -->
+              <div class="edit-banner" id="edit-banner" hidden>
+                <span>Editando <strong id="edit-title"></strong></span>
+                <button class="link-btn" type="button" id="edit-cancel">Cancelar edición</button>
+              </div>
+
+              <!-- Paso a paso (js/pasos-evento.js): un bloque a la vez, con la
+                   vista previa fija al lado. Sin JavaScript se ve todo seguido,
+                   como un formulario normal. Lo envia dashboard.js. -->
+              <ol class="pasos-nav" id="pasos-nav" aria-label="Pasos para publicar el evento">
+                <li><button type="button" data-paso="basico"><span class="pasos-num" aria-hidden="true">1</span><span class="pasos-nombre">Lo básico</span></button></li>
+                <li><button type="button" data-paso="fecha"><span class="pasos-num" aria-hidden="true">2</span><span class="pasos-nombre">Fecha y lugar</span></button></li>
+                <li><button type="button" data-paso="inscripcion"><span class="pasos-num" aria-hidden="true">3</span><span class="pasos-nombre">Inscripción</span></button></li>
+                <li><button type="button" data-paso="categorias"><span class="pasos-num" aria-hidden="true">4</span><span class="pasos-nombre">Categorías</span></button></li>
+                <li><button type="button" data-paso="imagen"><span class="pasos-num" aria-hidden="true">5</span><span class="pasos-nombre">Imagen y fotos</span></button></li>
+              </ol>
+
+              <section class="paso" data-paso="basico" aria-labelledby="paso-basico-titulo">
+              <h3 class="form-section-title form-section-title--first" id="paso-basico-titulo" tabindex="-1">Lo básico</h3>
+              <div class="field">
+                <label for="title">Título</label>
+                <input type="text" id="title" name="title" required maxlength="200" placeholder="Ej: Carrera nocturna 10K">
+              </div>
+
+              <div class="field">
+                <label for="category">Disciplina</label>
+                <select id="category" name="category" required>
+                  <option value="funcional">Funcional</option>
+                  <option value="running">Running</option>
+                  <option value="crossfit">CrossFit</option>
+                  <option value="yoga">Yoga</option>
+                  <option value="baile">Baile</option>
+                  <option value="ciclismo">Ciclismo</option>
+                  <option value="otro">Otro</option>
+                </select>
+                <p class="field-hint">Agrupa las estadísticas y filtra la lista pública.</p>
+              </div>
+
+              <div class="field">
+                <label for="description">Descripción</label>
+                <textarea id="description" name="description" rows="4" maxlength="5000" placeholder="Recorrido, horarios, entrega de kits..."></textarea>
+              </div>
+              </section>
+
+              <section class="paso" data-paso="fecha" aria-labelledby="paso-fecha-titulo">
+              <h3 class="form-section-title form-section-title--first" id="paso-fecha-titulo" tabindex="-1">Fecha y lugar</h3>
+              <div class="field">
+                <label for="starts_at">Fecha y hora de inicio</label>
+                <input type="datetime-local" id="starts_at" name="starts_at" required>
+                <label class="checkbox-field checkbox-field--tight">
+                  <input type="checkbox" id="time_tbd" name="time_tbd">
+                  <span>La hora todavía no está confirmada</span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label for="ends_at">Fecha y hora de fin (opcional)</label>
+                <input type="datetime-local" id="ends_at" name="ends_at">
+                <p class="field-hint">Para un evento largo, como 12 Horas. La web muestra hasta qué hora va.</p>
+              </div>
+
+              <div class="field">
+                <label for="location">Lugar</label>
+                <input type="text" id="location" name="location" required maxlength="200" placeholder="Ej: Parque principal">
+              </div>
+              </section>
+
+              <section class="paso" data-paso="inscripcion" aria-labelledby="paso-inscripcion-titulo">
+              <h3 class="form-section-title form-section-title--first" id="paso-inscripcion-titulo" tabindex="-1">Inscripción y precio</h3>
+              <label class="checkbox-field">
+                <input type="checkbox" id="registration_open" name="registration_open" checked>
+                <span>Inscripciones abiertas. <span class="checkbox-note">Desmárcalo para anunciar el evento con su fecha y abrirlas después, cuando tengas precio y lugar.</span></span>
+              </label>
+              <p class="field-hint" id="abrir-sin-cuenta" hidden>Para abrir inscripciones primero conecta tu cuenta de Mercado Pago en <button class="link-btn" type="button" data-ir="cobros">Cobros</button>. Mientras tanto puedes publicar el evento y abrirlas después.</p>
+              <div class="field">
+                <label for="inscripciones_hasta">Último día para inscribirse (opcional)</label>
+                <input type="date" id="inscripciones_hasta" name="inscripciones_hasta">
+                <p class="field-hint">Después de ese día se cierran solas. Vacío, siguen abiertas hasta que empiece el evento. Quien entra con el código de un equipo ya pago puede entrar después.</p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="price">Precio en pesos (COP)</label>
+                  <input type="number" id="price" name="price" min="0" step="1000" placeholder="Ej: 60000" required>
+                  <p class="field-hint">Sin puntos ni centavos: 60000. Con las inscripciones cerradas puede quedar vacío.</p>
+                  <p class="field-hint" id="precio-cobro" role="status" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="capacity">Cupo máximo (opcional)</label>
+                  <input type="number" id="capacity" name="capacity" min="1" step="1" placeholder="Sin límite">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="poliza_valor">Póliza deportista por equipo (opcional)</label>
+                  <input type="number" id="poliza_valor" name="poliza_valor" min="0" step="1000" placeholder="Sin póliza">
+                  <p class="field-hint">En pesos, sin puntos. El capitán decide si la agrega: se suma a su pago. Vacío, no se ofrece.</p>
+                </div>
+                <div class="field">
+                  <label for="poliza_cubre">Qué cubre la póliza</label>
+                  <input type="text" id="poliza_cubre" name="poliza_cubre" maxlength="300">
+                  <p class="field-hint">Lo lee el capitán antes de agregarla.</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="includes">Qué incluye la inscripción (opcional)</label>
+                <textarea id="includes" name="includes" rows="4" maxlength="1000" placeholder="Camiseta oficial&#10;Hidratación durante la jornada&#10;Seguro de accidentes"></textarea>
+                <p class="field-hint">Una línea por cosa. Se ve como una lista en la página del evento: es lo primero que pregunta quien va a pagar.</p>
+              </div>
+              <label class="checkbox-field">
+                <input type="checkbox" id="recordatorios" name="recordatorios" checked>
+                <span>Mandar recordatorios por correo. <span class="checkbox-note">Salen una semana antes y la víspera, a quienes ya pagaron.</span></span>
+              </label>
+              <div class="field">
+                <label for="recordatorio_nota">Nota para los recordatorios (opcional)</label>
+                <textarea id="recordatorio_nota" name="recordatorio_nota" rows="2" maxlength="500" placeholder="Hora de llegada, dónde se recoge el kit, qué traer"></textarea>
+                <p class="field-hint">Sale en los correos de una semana antes y de la víspera.</p>
+              </div>
+              </section>
+
+              <!-- Un solo sistema: las categorias del organizador. Quien se
+                   inscribe elige una de las marcadas aqui. Al editar un evento
+                   este paso se esconde: sus categorias tienen su boton en la
+                   tabla. -->
+              <section class="paso" data-paso="categorias" id="nuevo-categorias" aria-labelledby="paso-categorias-titulo">
+              <h3 class="form-section-title form-section-title--first" id="paso-categorias-titulo" tabindex="-1">Categorías de competencia</h3>
+              <fieldset class="field field--plain">
+                <legend class="field-legend">¿En qué categorías se compite? <span class="field-legend-note">Quien se inscribe elige una. Sin ninguna marcada, la inscripción es general.</span></legend>
+                <div class="check-chips" id="event-cats"></div>
+                <p class="field-hint" id="event-cats-hint"></p>
+              </fieldset>
+
+              <!-- Crear una categoria sin salir del formulario. Las
+                   subcategorias se arman despues en la pestaña Categorías. -->
+              <div class="quick-cat" id="quick-cat">
+                <label class="field-legend" for="quick-cat-name">Nueva categoría</label>
+                <div class="quick-cat-row">
+                  <input type="text" id="quick-cat-name" maxlength="80" placeholder="Ej: Open, Élite, Máster 40+" autocomplete="off">
+                  <select id="quick-cat-mode" aria-label="Modalidad">
+                    <option value="individual">Individual</option>
+                    <option value="parejas">Parejas</option>
+                    <option value="equipos">Equipos</option>
+                  </select>
+                  <label class="quick-cat-size" id="quick-cat-size-wrap" hidden>
+                    de <input type="number" id="quick-cat-size" min="2" max="50" value="5" aria-label="Integrantes por equipo"> personas
+                  </label>
+                  <button class="btn btn-secondary" type="button" id="quick-cat-add">Agregar</button>
+                </div>
+                <p class="field-hint" id="quick-cat-status" role="status">Queda marcada para este evento. En parejas y equipos, el capitán crea el equipo y los demás entran con su código.</p>
+              </div>
+              </section>
+
+              <!-- Las fotos de la jornada: un album externo y un QR que lleva a
+                   el. El QR apunta a /fotos/<id>, asi el album se puede cambiar
+                   sin reimprimirlo. -->
+              <section class="paso" data-paso="imagen" aria-labelledby="paso-imagen-titulo">
+              <h3 class="form-section-title form-section-title--first" id="paso-imagen-titulo" tabindex="-1">Imagen y fotos</h3>
+              <!-- La imagen se sube desde el celular o el computador (D47) y se
+                   achica en el navegador. El enlace queda para quien ya la tiene
+                   subida en otra parte. -->
+              <div class="field">
+                <label for="image_file">Imagen del evento (opcional)</label>
+                <input type="file" id="image_file" accept="image/jpeg,image/png,image/webp">
+                <p class="field-hint">Una foto o el afiche, desde el celular o el computador. Se achica sola antes de subirla. Se ve en la tarjeta y en la página del evento.</p>
+                <img class="image-preview" id="image-preview" alt="Imagen del evento" hidden>
+                <button class="link-btn link-btn--quiet" type="button" id="image-quitar" hidden>Quitar la imagen</button>
+              </div>
+
+              <div class="field">
+                <label for="image_url">O el enlace de una imagen ya subida (opcional)</label>
+                <input type="url" id="image_url" name="image_url" maxlength="500" placeholder="https://...">
+                <p class="field-hint">Solo si la imagen ya está en internet. Si subes una arriba, manda la de arriba.</p>
+              </div>
+
+              <div class="field">
+                <label for="photos_url">Enlace al álbum de fotos (opcional)</label>
+                <input type="url" id="photos_url" name="photos_url" maxlength="500" placeholder="https://photos.google.com/… o https://drive.google.com/…">
+                <p class="field-hint">El álbum donde suben las fotos (Google Fotos, Drive…), compartido para que cualquiera con el enlace pueda verlo y descargarlas. La página del evento muestra «Ver y descargar fotos».</p>
+              </div>
+
+              <div class="field">
+                <label for="rules_file">Reglamento del evento (PDF, opcional)</label>
+                <input type="file" id="rules_file" name="rules_file" accept="application/pdf,.pdf">
+                <p class="field-hint" id="rules-actual">Si lo subes, la página del evento lo muestra y quien se inscribe tiene que aceptarlo. Hasta 10 MB.</p>
+                <button class="link-btn link-btn--quiet" type="button" id="rules-quitar" hidden>Quitar el reglamento</button>
+              </div>
+
+              <div class="photos-qr" id="photos-qr" hidden>
+                <img class="photos-qr-img" id="photos-qr-img" alt="Código QR de las fotos del evento" width="148" height="148">
+                <div class="photos-qr-body">
+                  <p class="photos-qr-title">QR de las fotos</p>
+                  <p class="field-hint">Para imprimirlo en el evento o compartirlo. Lleva a <strong class="photos-qr-link" id="photos-qr-link"></strong>, que abre el álbum: si cambias el álbum, el mismo QR sigue sirviendo.</p>
+                  <div class="photos-qr-actions">
+                    <a class="btn btn-secondary btn-sm" id="photos-qr-svg" download>Descargar para imprimir (SVG)</a>
+                    <button class="btn btn-secondary btn-sm" type="button" id="photos-qr-png">Descargar imagen (PNG)</button>
+                  </div>
+                </div>
+              </div>
+              </section>
+
+              <div class="form-actions pasos-acciones">
+                <span class="pasos-contador paso-control" id="paso-contador" aria-live="polite"></span>
+                <button class="btn btn-secondary paso-control" type="button" id="paso-atras">Atrás</button>
+                <button class="btn btn-primary paso-control" type="button" id="paso-siguiente">Siguiente</button>
+                <button class="btn btn-primary btn-lg" type="submit" id="submit-btn">Publicar evento</button>
+              </div>
+            </form>
+
+            <aside class="nuevo-preview" aria-label="Vista previa">
+              <p class="eyebrow">Vista previa</p>
+              <div class="preview-mount" id="event-preview"></div>
+              <p class="field-hint">Así se verá la tarjeta en la lista pública de eventos.</p>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Peticiones, quejas y reclamos (D79). Lo maneja js/quejas-panel.js. -->
+        <div class="tab-panel" role="tabpanel" id="panel-quejas" aria-labelledby="tab-quejas" hidden>
+          <h2 class="visually-hidden">Quejas</h2>
+          <p class="form-lead">Lo que llega por Quejas y reclamos. Hay que responder en máximo 15 días hábiles: la respuesta le llega a la persona por correo.</p>
+          <div class="alert alert-error" role="alert" id="quejas-alert" hidden></div>
+          <ol class="quejas-lista" id="quejas-lista" hidden></ol>
+          <div class="empty-state" id="quejas-vacio">No ha llegado ninguna.</div>
+        </div>
+
+        <!-- Interesados (D89). Lo maneja js/interesados-panel.js. -->
+        <div class="tab-panel" role="tabpanel" id="panel-interesados" aria-labelledby="tab-interesados" hidden>
+          <h2 class="visually-hidden">Interesados</h2>
+          <p class="form-lead">Personas que quieren montar su evento con Champion y escribieron en la página Organizadores.</p>
+          <div class="alert alert-error" role="alert" id="interesados-alert" hidden></div>
+          <ol class="quejas-lista" id="interesados-lista" hidden></ol>
+          <div class="empty-state" id="interesados-vacio">Todavía no ha escrito nadie.</div>
+          <!-- En que va cada organizador de afuera, hasta que vende (D102). -->
+          <section class="mesa-hacer organizadores-bloque" id="organizadores-bloque" aria-labelledby="organizadores-titulo" hidden>
+            <h4 id="organizadores-titulo">En qué va cada organizador</h4>
+            <ul id="organizadores-lista"></ul>
+          </section>
+        </div>
+
+        <!-- Patrocinadores (D73). Lo maneja js/patrocinadores-panel.js. -->
+        <div class="tab-panel" role="tabpanel" id="panel-patrocinadores" aria-labelledby="tab-patrocinadores" hidden>
+          <h2 class="visually-hidden">Patrocinadores</h2>
+          <div class="novedades-layout">
+            <form class="form-card form-card--inline form-card--panel" id="patro-form" novalidate>
+              <h3 class="form-section-title form-section-title--first" id="patro-form-title">Nuevo patrocinador</h3>
+              <p class="form-lead">Su logo sale en la portada de la web, siempre sobre fondo blanco.</p>
+
+              <div class="edit-banner" id="patro-edit-banner" hidden>
+                <span>Editando <strong id="patro-edit-title"></strong></span>
+                <button class="link-btn" type="button" id="patro-edit-cancel">Cancelar edición</button>
+              </div>
+
+              <div class="alert alert-error" role="alert" id="patro-alert" hidden></div>
+              <div class="alert alert-success" role="status" id="patro-success" hidden></div>
+
+              <div class="field">
+                <label for="patro-logo">Logo</label>
+                <input type="file" id="patro-logo" name="logo" accept="image/jpeg,image/png,image/webp">
+                <p class="field-hint">Una imagen JPG o PNG, desde el celular o el computador. Se achica sola.</p>
+                <img class="image-preview image-preview--logo" id="patro-logo-preview" alt="Logo del patrocinador" hidden>
+              </div>
+
+              <div class="field">
+                <label for="patro-nombre">Nombre</label>
+                <input type="text" id="patro-nombre" name="nombre" required maxlength="120">
+              </div>
+
+              <div class="field">
+                <label for="patro-enlace">Enlace (opcional)</label>
+                <input type="url" id="patro-enlace" name="enlace" maxlength="500" placeholder="https://www.instagram.com/…" autocomplete="off">
+                <p class="field-hint">Su Instagram o su página. Al tocar el logo se abre aquí, y contamos los clics.</p>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit" id="patro-submit-btn">Agregar patrocinador</button>
+              </div>
+            </form>
+
+            <div class="novedades-lista">
+              <h3 class="panel-subtitle">Tus patrocinadores</h3>
+              <ol class="patro-lista" id="patro-lista" hidden></ol>
+              <div class="empty-state" id="patro-empty">Aún no has agregado patrocinadores.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Novedades -->
+        <div class="tab-panel" role="tabpanel" id="panel-novedades" aria-labelledby="tab-novedades" hidden>
+          <h2 class="visually-hidden">Novedades</h2>
+          <div class="novedades-layout">
+            <form class="form-card form-card--inline form-card--panel" id="post-form" novalidate>
+              <h3 class="form-section-title form-section-title--first" id="post-form-title">Nueva novedad</h3>
+              <p class="form-lead">Una publicación de tus redes, la de un negocio aliado o una nota propia.</p>
+
+              <!-- Corregir una novedad ya publicada. -->
+              <div class="edit-banner" id="post-edit-banner" hidden>
+                <span>Editando <strong id="post-edit-title"></strong></span>
+                <button class="link-btn" type="button" id="post-edit-cancel">Cancelar edición</button>
+              </div>
+
+              <div class="alert alert-error" role="alert" id="post-alert" hidden></div>
+              <div class="alert alert-success" role="status" id="post-success" hidden>Novedad publicada correctamente.</div>
+
+              <!-- Desde un enlace (D55): se trae lo que la red deje leer y en
+                   Novedades la ficha abre ese enlace. -->
+              <div class="field">
+                <label for="post-link">Enlace de la publicación (opcional)</label>
+                <div class="campo-enlace">
+                  <input type="url" id="post-link" name="link_url" maxlength="500" placeholder="https://www.instagram.com/p/…" autocomplete="off">
+                  <button class="btn btn-secondary" type="button" id="post-link-traer">Traer</button>
+                </div>
+                <p class="field-hint" id="post-link-estado">Un post o reel de Instagram, un TikTok, un video de YouTube o la página de un negocio. Al pegarlo traemos la imagen y el título si la red lo deja.</p>
+              </div>
+
+              <div class="field">
+                <label for="post-image-file">Imagen</label>
+                <input type="file" id="post-image-file" accept="image/jpeg,image/png,image/webp">
+                <p class="field-hint">Una foto desde el celular o el computador; se achica sola. De Instagram sirve una captura de la publicación.</p>
+                <img class="image-preview" id="post-image-preview" alt="Imagen de la novedad" hidden>
+                <button class="link-btn link-btn--quiet" type="button" id="post-image-quitar" hidden>Quitar la imagen</button>
+              </div>
+
+              <div class="field">
+                <label for="post-title">Título</label>
+                <input type="text" id="post-title" name="title" required maxlength="200">
+              </div>
+
+              <div class="field">
+                <label for="post-excerpt">Resumen corto (opcional)</label>
+                <input type="text" id="post-excerpt" name="excerpt" maxlength="300">
+                <p class="field-hint">Es el texto que se ve en la tarjeta dentro de Novedades.</p>
+              </div>
+
+              <div class="field">
+                <label for="post-body">Texto de la nota</label>
+                <textarea id="post-body" name="body" rows="8" maxlength="20000"></textarea>
+                <p class="field-hint">Opcional si pegaste un enlace o elegiste un evento: la ficha abre eso.</p>
+              </div>
+
+              <div class="field">
+                <label for="post-evento">Lleva a un evento (opcional)</label>
+                <select id="post-evento" name="evento_id">
+                  <option value="">No, abre la nota</option>
+                </select>
+              </div>
+
+              <!-- Para usarla como aviso (D73): "Próximamente", "Inscripciones
+                   abiertas"... y que se esconda sola. -->
+              <div class="field-row">
+                <div class="field">
+                  <label for="post-etiqueta">Etiqueta (opcional)</label>
+                  <input type="text" id="post-etiqueta" name="etiqueta" maxlength="60" placeholder="Ej: Próximamente">
+                  <p class="field-hint">Va encima del título, en vez de la fecha.</p>
+                </div>
+                <div class="field">
+                  <label for="post-hasta">Esconder después del (opcional)</label>
+                  <input type="date" id="post-hasta" name="hasta">
+                  <p class="field-hint">Ese día todavía se ve. Después se esconde sola.</p>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit" id="post-submit-btn">Publicar novedad</button>
+              </div>
+            </form>
+
+            <div class="novedades-lista">
+              <h3 class="panel-subtitle">Publicadas</h3>
+              <div class="table-wrap table-wrap--fit">
+                <table class="table table--card" id="posts-table">
+                  <thead>
+                    <tr>
+                      <th>Título</th>
+                      <th><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="posts-body"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="posts-empty" hidden>Aún no has publicado novedades.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plantillas de categorias -->
+    <dialog class="dialog dialog--wide" id="plantillas-dialog" aria-labelledby="plantillas-titulo">
+      <div class="dialog-head">
+        <h2 id="plantillas-titulo">Elige una plantilla</h2>
+        <button class="dialog-close" type="button" data-cerrar aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="dialog-lead">Se agrega como una categoría nueva. Después cambias lo que quieras.</p>
+      <div class="plantilla-grid" id="cat-plantillas-dialog"></div>
+    </dialog>
+
+    <!-- Asignar categorias a un evento desde la tabla -->
+    <dialog class="dialog" id="asignar-dialog" aria-labelledby="asignar-titulo">
+      <form id="asignar-form">
+        <div class="dialog-head">
+          <h2 id="asignar-titulo">Categorías del evento</h2>
+          <button class="dialog-close" type="button" data-cerrar aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <p class="dialog-lead" id="asignar-evento"></p>
+        <div class="check-list" id="asignar-lista"></div>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" type="button" data-ir="categorias">Administrar categorías</button>
+          <button class="btn btn-primary" type="submit" id="asignar-guardar">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-texto"></span>
+      <button class="toast-accion" type="button" id="toast-accion" hidden>Deshacer</button>
+    </div>
+  </main>
+
+  <!-- parte: falta-correo -->
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/charts.js?v=18a6da60"></script>
+  <script src="js/numeros-panel.js?v=69eeb279"></script>
+  <script src="js/categorias-store.js?v=04e3e4c2"></script>
+  <script src="js/categorias.js?v=8877f2cc"></script>
+  <script src="js/pasos-evento.js?v=f544dfdb"></script>
+  <script src="js/quejas-panel.js?v=f23c6e80"></script>
+  <script src="js/patrocinadores-panel.js?v=3b685adc"></script>
+  <script src="js/interesados-panel.js?v=40a9240a"></script>
+  <script src="js/cobros-panel.js?v=de0fed3c"></script>
+  <script src="js/dashboard.js?v=531fdb7a"></script>
+  <script src="js/falta-correo.js?v=a29baea5"></script>
+</body>
+</html>

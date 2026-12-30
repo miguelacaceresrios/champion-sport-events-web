@@ -1,0 +1,80 @@
+# Corre las dos suites en cada push y en cada pull request.
+#
+# Antes dependian de que alguien se acordara de correrlas antes de subir. Aqui
+# corren solas y el push queda marcado en rojo si algo se rompe.
+name: Pruebas
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Preparar el .env
+        # Claves de relleno: ninguna prueba cobra nada de verdad. El servidor
+        # solo exige claves reales con NODE_ENV=production.
+        run: cp .env.example .env
+
+      - name: Sembrar datos de prueba
+        run: npm run seed
+
+      - name: Levantar el servidor
+        run: |
+          npm start &
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:3000/home.html > /dev/null; then
+              echo "servidor arriba"; exit 0
+            fi
+            sleep 1
+          done
+          echo "el servidor no respondio en 30 segundos"; exit 1
+
+      - name: Pruebas de la API
+        run: npm run security:smoke
+
+      - name: Pruebas del reparto
+        run: npm run reparto:smoke
+
+      - name: Reiniciar el servidor
+        # La suite de la API gasta los cupos del limite de peticiones.
+        run: |
+          fuser -k 3000/tcp || true
+          sleep 2
+          npm start &
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:3000/home.html > /dev/null && exit 0
+            sleep 1
+          done
+          exit 1
+
+      - name: Pruebas de interfaz
+        # El runner de Ubuntu ya trae Chrome instalado.
+        env:
+          EDGE_PATH: /usr/bin/google-chrome
+        run: npm run ui:smoke
+
+      - name: Comprobar que el ?v= de los assets esta sellado
+        # Si alguien edito el CSS y no corrio "npm run assets:stamp", el hash
+        # no coincide y en produccion se serviria la version vieja.
+        run: |
+          npm run assets:stamp
+          if ! git diff --quiet -- public; then
+            echo "Los assets no estan sellados. Corre: npm run assets:stamp"
+            git diff --stat -- public
+            exit 1
+          fi
+          echo "sellado al dia"

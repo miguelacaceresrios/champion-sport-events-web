@@ -1,0 +1,265 @@
+/* 01 · Base
+   Reset, colores del tema claro y del oscuro (variables de :root), letra y contenedores.
+   Las variables de color de todo el sitio están aquí.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* Letras, servidas desde el sitio (public/fonts/, licencia OFL, bajadas de
+   Google Fonts con solo el alfabeto latino: tildes, ñ, ¿ y ¡ incluidas).
+   Antes venian de fonts.googleapis.com: dos servidores mas que contactar
+   antes de pintar la primera letra, lo que en un celular con 4G lento costaba
+   medio segundo. Nunito y Oswald son variables: un archivo cubre todos los
+   grosores. El nombre lleva la version: si cambia, cambia el archivo y la
+   cache larga (server/static.js) no sirve una vieja. Se piden por adelantado
+   (partes/cabeza.html) y con font-display: block: con swap, al pasar de una
+   pagina a otra el menu salia un instante con la letra del sistema y saltaba. */
+@font-face {
+  font-family: "Anton";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/anton-v27-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: block;
+  src: url("../fonts/nunito-v32-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: block;
+  src: url("../fonts/oswald-v57-latin.woff2") format("woff2");
+}
+
+/* Reset minimo */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Reserva siempre el ancho de la barra de scroll. Sin esto, al pasar de una
+   pagina larga a una corta el logo centrado del header se corre 8px. */
+html { scrollbar-gutter: stable; }
+html, body, h1, h2, h3, h4, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+
+ul[class], ol[class] { list-style: none; padding: 0; }
+/* Cualquier clase con display (flex, grid, inline-flex...) le gana al
+   atributo hidden del navegador. Esto hace que hidden oculte siempre. */
+[hidden] { display: none !important; }
+img, picture { max-width: 100%; display: block; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+
+/* Un solo anillo de foco para todo el sitio: se ve solo al navegar con
+   teclado, nunca al hacer clic. */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Tokens: grises neutros y el azul del logo solo como acento.
+   Hasta el 26 de octubre todo era una familia azul (navy -> slate): la pagina
+   gris azulada, el hero, el pie y las franjas en azul marino. El dueño pidio
+   colores mas neutros: ahora los fondos y el texto son grises sin tinte y el
+   azul queda para lo que se toca (botones, enlaces, foco) y la marca. */
+:root {
+  --color-ink: #141416;
+  --color-ink-soft: #232327;
+  --color-ink-muted: #5b5b63;
+
+  /* La pagina es un gris un punto mas oscuro que blanco y las tarjetas
+     quedan en blanco. Texto apagado sobre la pagina: 6.0:1. */
+  --color-page: #f2f2f3;
+  --color-bg: #ffffff;
+  --color-surface: #e8e8ea;
+  --color-border: #d8d8dc;
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-ink-muted);
+  /* Superficie oscura: pie de pagina, hero y franjas. */
+  --color-primary: var(--color-ink);
+  --color-primary-hover: var(--color-ink-soft);
+  --color-tooltip-bg: var(--color-ink);
+  --color-primary-soft: #e8e8ea;
+  --color-accent: var(--color-ink-muted);
+  --color-accent-hover: var(--color-ink-soft);
+
+  /* Un solo acento: el azul del logo. Antes convivian el navy de los botones,
+     el azul del logo, el verde volt del hero, otro azul para los botones del
+     tema oscuro y un verde de estado: cinco colores que no se hablaban.
+     Ahora todo lo que se puede tocar es de esta familia, en los dos temas.
+     El verde y el ambar quedan solo para estados (pagado, pocos cupos).
+     Boton: blanco encima 6.2:1. */
+  --color-brand: #1746c9;
+  --color-brand-light: #9db6ff;
+  --color-brand-soft: #e8edfb;
+  --color-btn-bg: #2050d4;
+  --color-btn-bg-hover: #1740b4;
+  /* Fondo de lo que se toca sin ser boton (al pasar el mouse, iconos): gris
+     neutro. Hasta el 26 de octubre era un celeste, el de cualquier kit. */
+  --color-btn-soft: #ececee;
+  --color-btn-soft-hover: #e1e1e4;
+  --color-link: #1746c9;
+  /* Color de los datos en graficos. Un gris falla el piso de croma (se lee
+     como dato secundario); este es el paso valido mas cercano al azul del
+     logo. Validado con el script de la guia de dataviz sobre fondo blanco. */
+  --color-data: #1f4fa8;
+  --color-data-soft: #dbe4f5;
+  --color-danger: #9b2c2c;
+  --color-danger-bg: #fbeaea;
+  --color-success: #1f6f43;
+  --color-success-bg: #e8f5ee;
+  /* El verde de los bloques de la barra de cupos (D65): mas vivo que el del
+     texto para que se distinga de los bloques casi negros. */
+  --color-success-fill: #2a8f55;
+  --color-warning: #8a5a06;
+  --color-warning-bg: #fdf3e0;
+
+  /* Esquinas casi rectas y sombras secas, como una hoja de tiempos o un
+     dorsal: lo redondeado y difuso es lo de cualquier plantilla. Hasta el 26
+     de octubre eran 12 y 8 px, y las etiquetas eran pildoras (999px); el
+     dueño las vio genericas. --radius-pill se llama asi por historia: ahora
+     las etiquetas tambien van rectas. */
+  --radius: 4px;
+  --radius-sm: 3px;
+  --radius-pill: 3px;
+  --font-display: "Anton", "Oswald", Impact, sans-serif;
+  --font-heading: "Oswald", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-sans: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Codigos y horas de los carteles de equipo, y la ruta de la 404. */
+  --font-mono: Consolas, "SF Mono", Menlo, "Cascadia Mono", monospace;
+  --max-width: 1180px;
+  --shadow-sm: 0 1px 2px rgba(17, 17, 19, 0.06);
+  /* Sin halos difusos: una sombra corta y seca, solo para lo que flota
+     (menus, dialogos). Las tarjetas se separan con su borde. */
+  --shadow-md: 0 6px 16px -6px rgba(17, 17, 19, 0.28);
+}
+
+/* Tema oscuro.
+
+   Grises neutros, sin tinte azul, como el tema claro: el azul de marca es lo
+   unico con color y por eso se nota.
+
+   Texto 15:1 y apagado 7.3:1 sobre la tarjeta, enlaces 8:1 y blanco sobre el
+   boton 5.0:1. El azul de los datos no es el del tema claro, que sobre fondo
+   oscuro se apaga. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-page: #0f0f11;
+  --color-bg: #18181b;
+  --color-surface: #202024;
+  --color-border: #2d2d32;
+  --color-text: #ececee;
+  --color-text-muted: #a1a1a9;
+
+  /* Superficie oscura (pie, numeros de paso): neutra, como el resto. */
+  --color-primary: #1a1a1d;
+  --color-primary-soft: #252529;
+  --color-btn-bg: #3566e6;
+  --color-btn-bg-hover: #4a78f5;
+  --color-btn-soft: rgba(255, 255, 255, 0.06);
+  --color-btn-soft-hover: rgba(255, 255, 255, 0.1);
+  --color-link: #8fb0ff;
+  --color-tooltip-bg: #2d2d32;
+
+  --color-brand: #7fa2ff;
+  --color-brand-soft: #1f2433;
+  --color-data: #5b8dff;
+  --color-data-soft: #24262e;
+
+  --color-danger: #ff9d9d;
+  --color-danger-bg: #33201f;
+  --color-success: #7fd8a8;
+  --color-success-bg: #14291d;
+  --color-success-fill: #7fd8a8;
+  --color-warning: #f3c46b;
+  --color-warning-bg: #2e2412;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* Piezas que en claro se apoyaban en "mas oscuro que el fondo" y en oscuro
+   necesitan lo contrario para seguir leyendose como una franja aparte. */
+:root[data-theme="dark"] .panel-head { background: var(--color-surface); }
+:root[data-theme="dark"] .site-footer { border-top: 1px solid var(--color-border); }
+:root[data-theme="dark"] .hero { border-bottom: 1px solid var(--color-border); }
+
+/* El logo es azul rey sobre transparente: sobre el gris oscuro del header
+   quedaba cerca de 2:1 y se perdia. Aclarado sigue siendo el azul de la marca
+   y pasa de 4:1. */
+:root[data-theme="dark"] .brand-logo { filter: brightness(1.9) saturate(0.9); }
+
+/* La franja de pasos va un punto mas honda que la pagina, con filo arriba y
+   abajo, para que se lea como una franja aparte. */
+:root[data-theme="dark"] .section--steps {
+  background: #0b0b0d;
+  border-block: 1px solid var(--color-border);
+}
+:root[data-theme="dark"] .steps-track { --paso-fondo: #0b0b0d; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-page);
+  color: var(--color-text);
+  line-height: 1.55;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  /* Nunca negritas ni cursivas inventadas. Anton solo existe en 400: un
+     titulo que le pedia 700 salia con la letra engordada a mano por el
+     navegador, con los bordes como de serrucho (26 de octubre). Sin
+     sintesis, si un grosor no existe se usa el real. */
+  font-synthesis: none;
+  /* El footer queda abajo aunque la pagina sea mas corta que la ventana. */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Columna flex para que una seccion con fondo propio (login, registro,
+   resultado del pago) llegue hasta el footer en vez de cortarse a media
+   pantalla y dejar dos grises pegados. */
+body > main { flex: 1 0 auto; display: flex; flex-direction: column; }
+body > main > .auth-page,
+body > main > .auth-stage { flex: 1 0 auto; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+h1 { font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
+h2 { font-size: clamp(1.625rem, 1.4rem + 1vw, 2.125rem); }
+
+/* Los titulares de peso llevan la display en mayusculas; los de formulario y
+   tarjeta se quedan en Oswald, que a tamano chico se lee mejor. */
+.hero h1,
+.panel-head h1,
+.section-header h1,
+.section-header h2,
+.steps-head h2,
+.detail-layout h1,
+.post-container h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  /* 1.02 apretaba tanto las lineas que la tilde de una mayuscula (AQUÍ) tocaba
+     la linea de arriba. Con acentos hace falta este aire. */
+  line-height: 1.12;
+}
+h3 { font-size: 1.25rem; }
+
+p { color: var(--color-text-muted); }
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 28px;
+}

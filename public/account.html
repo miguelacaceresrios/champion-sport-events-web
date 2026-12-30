@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi cuenta — Champion Sport Events</title>
+  <meta name="description" content="Gestiona tus datos y tus inscripciones en Champion Sport Events.">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado -->
+
+  <main>
+    <!-- Cabecera propia, como la de los paneles: al entrar se ve el proximo
+         evento y si algo quedo pendiente, sin tener que leer una tabla. -->
+    <section class="panel-head">
+      <div class="container">
+        <h1 id="account-hello">Mi cuenta</h1>
+        <p id="account-summary">Cargando tu cuenta...</p>
+        <div class="kpi-grid kpi-grid--panel" id="account-kpis"></div>
+      </div>
+    </section>
+
+    <section class="section section--account">
+      <div class="container">
+        <!-- Cuentas de antes de pedir el documento: sin el no se pueden
+             inscribir, y aqui se dice antes de que lo descubran al pagar. Va
+             encima de las pestanas para verse desde cualquiera. -->
+        <div class="alert alert-warning" role="status" id="document-warning" hidden>
+          <strong>Falta tu documento de identidad.</strong> Lo necesitas para inscribirte a un evento.
+          <button class="link-btn" type="button" id="document-warning-btn">Completarlo ahora</button>
+        </div>
+
+        <!-- Una pestana por tarea, como en el panel del organizador. Antes las
+             inscripciones iban en una columna angosta y los dos formularios en
+             otra larga al lado, con un hueco enorme debajo de las primeras. -->
+        <div class="tabs tabs--panel tabs--cuenta" role="tablist" aria-label="Mi cuenta">
+          <button class="tab" type="button" role="tab" id="tab-inscripciones" data-hash="inscripciones" aria-controls="panel-inscripciones" aria-selected="true">
+            Inscripciones <span class="tab-count" id="count-inscripciones"></span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-datos" data-hash="mis-datos" aria-controls="panel-datos" aria-selected="false" tabindex="-1">
+            Mis datos
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-ajustes" data-hash="ajustes" aria-controls="panel-ajustes" aria-selected="false" tabindex="-1">
+            Ajustes
+          </button>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-inscripciones" aria-labelledby="tab-inscripciones">
+          <h2 class="visually-hidden">Mis inscripciones</h2>
+          <div class="reg-list" id="registrations-body" aria-live="polite"></div>
+          <div class="reg-list mis-camisetas" id="camisetas-body" hidden></div>
+          <div class="empty-state account-empty" id="registrations-empty" hidden>
+            <h3>Todavía no tienes inscripciones</h3>
+            <p>Cuando te inscribas a un evento va a aparecer aquí, con su fecha, tu categoría y el estado del pago.</p>
+            <a class="btn btn-primary mt-4" href="/eventos">Ver eventos</a>
+          </div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-datos" aria-labelledby="tab-datos" hidden>
+          <form class="form-card form-card--inline account-form" id="profile-form" novalidate>
+            <h2>Mis datos</h2>
+            <p>Así te identificamos en los eventos: en la entrega del kit, en el cronometraje y ante el seguro.</p>
+
+            <div class="alert alert-error" role="alert" id="profile-alert" hidden></div>
+            <div class="alert alert-success" role="status" id="profile-success" hidden>Datos guardados.</div>
+
+            <div class="field">
+              <label for="profile-name">Nombre completo</label>
+              <input type="text" id="profile-name" name="name" required maxlength="120" autocomplete="name">
+            </div>
+
+            <div class="field-row field-row--doc">
+              <div class="field">
+                <label for="profile-document-type">Tipo de documento</label>
+                <select id="profile-document-type" name="document_type" required>
+                  <option value="">Selecciona</option>
+                  <option value="CC">Cédula de ciudadanía</option>
+                  <option value="TI">Tarjeta de identidad</option>
+                  <option value="CE">Cédula de extranjería</option>
+                  <option value="PPT">Permiso por protección temporal (PPT)</option>
+                  <option value="PA">Pasaporte</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="profile-document-number">Número de documento</label>
+                <input type="text" id="profile-document-number" name="document_number" required maxlength="20" autocomplete="off" inputmode="numeric" aria-describedby="profile-document-hint">
+                <p class="field-hint" id="profile-document-hint">Solo los números, con o sin puntos.</p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="profile-birth">Fecha de nacimiento</label>
+                <input type="date" id="profile-birth" name="birth_date" required autocomplete="bday">
+              </div>
+              <div class="field">
+                <label for="profile-gender">Género</label>
+                <select id="profile-gender" name="gender" required>
+                  <option value="">Selecciona</option>
+                  <option value="femenino">Femenino</option>
+                  <option value="masculino">Masculino</option>
+                  <option value="otro">Otro</option>
+                  <option value="prefiero_no_decir">Prefiero no decir</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="profile-phone">Teléfono</label>
+                <input type="tel" id="profile-phone" name="phone" required maxlength="25" autocomplete="tel">
+              </div>
+              <div class="field">
+                <label for="profile-city">Ciudad</label>
+                <input type="text" id="profile-city" name="city" required maxlength="80" autocomplete="address-level2">
+              </div>
+            </div>
+
+            <!-- Un dato extra que agrega quien quiera, no una pregunta de cada
+                 inscripcion (desde el 28 de octubre). -->
+            <div class="field field--extra">
+              <label for="profile-shirt">Talla de camiseta <span class="field-optional">opcional</span></label>
+              <select id="profile-shirt" name="shirt_size">
+                <option value="">Sin indicar</option>
+                <option>XS</option><option>S</option><option>M</option>
+                <option>L</option><option>XL</option><option>XXL</option>
+              </select>
+              <p class="field-hint">Si un evento entrega camiseta, con esto te guardan la tuya.</p>
+            </div>
+
+            <div class="form-actions form-actions--split">
+              <p class="account-email">Entras con <strong id="profile-email"></strong> · <a class="link-underline" href="/mi-cuenta#ajustes">Cambiar</a></p>
+              <button class="btn btn-primary" type="submit" id="profile-submit-btn">Guardar datos</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Lo de la cuenta, aparte de los datos (D77): dos columnas, como los
+             Ajustes del admin. -->
+        <div class="tab-panel" role="tabpanel" id="panel-ajustes" aria-labelledby="tab-ajustes" hidden>
+          <div class="ajustes-columna">
+          <form class="form-card form-card--panel account-form" id="email-form" novalidate>
+            <h2>Correo para entrar</h2>
+            <p>Hoy entras con <strong id="email-actual"></strong>. Ahí te llegan las confirmaciones y los recordatorios.</p>
+
+            <div class="alert alert-error" role="alert" id="email-alert" hidden></div>
+            <div class="alert alert-success" role="status" id="email-success" hidden>Correo actualizado. Desde ahora entras con el nuevo.</div>
+
+            <div class="field">
+              <label for="email-nuevo">Correo nuevo</label>
+              <input type="email" id="email-nuevo" name="email" required maxlength="254" autocomplete="email">
+            </div>
+
+            <div class="field">
+              <label for="email-password">Tu contraseña</label>
+              <input type="password" id="email-password" name="password" required autocomplete="current-password">
+            </div>
+
+            <button class="btn btn-secondary btn-block" type="submit" id="email-submit-btn">Cambiar correo</button>
+          </form>
+
+          <form class="form-card form-card--panel account-form" id="password-form" novalidate>
+            <h2>Contraseña</h2>
+            <p>Al cambiarla cerramos tu sesión en los demás dispositivos.</p>
+
+            <div class="alert alert-error" role="alert" id="password-alert" hidden></div>
+            <div class="alert alert-success" role="status" id="password-success" hidden>Contraseña actualizada. Cerramos tu sesión en los demás dispositivos.</div>
+
+            <div class="field">
+              <label for="current-password">Contraseña actual</label>
+              <input type="password" id="current-password" name="currentPassword" required autocomplete="current-password">
+            </div>
+
+            <div class="field">
+              <label for="new-password">Nueva contraseña</label>
+              <input type="password" id="new-password" name="newPassword" required minlength="8" autocomplete="new-password">
+              <p class="field-hint">Mínimo 8 caracteres.</p>
+            </div>
+
+            <button class="btn btn-secondary btn-block" type="submit" id="password-submit-btn">Actualizar contraseña</button>
+          </form>
+          </div>
+
+          <div class="ajustes-columna">
+          <section class="form-card form-card--panel account-form" aria-labelledby="ajuste-recordatorios-titulo">
+            <h2 id="ajuste-recordatorios-titulo">Recordatorios</h2>
+            <label class="checkbox-field checkbox-field--tight">
+              <input type="checkbox" id="ajuste-recordatorios">
+              <span>Mandarme recordatorios por correo. <span class="checkbox-note">Una semana antes del evento y la víspera. La confirmación de tu inscripción te llega siempre.</span></span>
+            </label>
+            <p class="ajuste-estado" id="recordatorios-estado" role="status"></p>
+          </section>
+
+          <section class="form-card form-card--panel account-form" aria-labelledby="ajuste-sesiones-titulo">
+            <h2 id="ajuste-sesiones-titulo">Sesiones</h2>
+            <p>¿Entraste desde un celular o un computador que no es tuyo? Cierra la sesión allá sin salir de aquí.</p>
+            <button class="btn btn-secondary btn-block" type="button" id="sesiones-btn">Cerrar en los demás dispositivos</button>
+            <p class="ajuste-estado" id="sesiones-estado" role="status"></p>
+          </section>
+
+          <section class="form-card form-card--panel account-form" aria-labelledby="ajuste-datos-titulo">
+            <h2 id="ajuste-datos-titulo">Tus datos</h2>
+            <p>Descarga en un archivo todo lo que tenemos de ti. Para corregir o borrar algo que no esté aquí, mira <a class="link-underline" href="/privacidad">tus derechos</a>.</p>
+            <a class="btn btn-secondary btn-block" id="datos-btn" href="api/account/datos" download="mis-datos-champion.json">Descargar mis datos</a>
+          </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/password-toggle.js?v=41827bf7"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/tarjeta-historia.js?v=ec2a9c33"></script>
+  <script src="js/account.js?v=cc599cea"></script>
+</body>
+</html>

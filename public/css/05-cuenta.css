@@ -1,0 +1,374 @@
+/* 05 · Mi cuenta
+   Inscripciones, sala del equipo y pestañas de Mi cuenta.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* --- Mi cuenta ------------------------------------------------------------
+   Tres pestanas: inscripciones (tarjetas, dos por fila en computador), mis
+   datos y ajustes. Antes las inscripciones iban en una columna angosta y
+   los formularios en otra larga al lado, con un hueco enorme debajo. */
+.section--account { padding-top: 40px; }
+/* Doble clase: .form-card--inline (mas abajo) le quitaba el ancho maximo. */
+.form-card.account-form { max-width: 720px; margin-bottom: 0; }
+.account-hint { margin: -8px 0 18px; font-size: 0.9rem; }
+.account-email { margin: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+.account-email strong { color: var(--color-text); }
+
+.reg-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.reg-card {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+/* Un pago a medias se nota de lejos: el borde entero en ambar. Hasta el 26
+   de octubre era un filo grueso a la izquierda, el de cualquier plantilla. */
+.reg-card--pendiente { border-color: var(--color-warning); }
+.reg-card--pasada { background: transparent; }
+.reg-card--pasada .reg-date { background: var(--color-surface); }
+.reg-card--pasada .reg-date-day { color: var(--color-text-muted); }
+
+/* La misma hoja de calendario de las tarjetas de eventos, en tono suave. */
+.reg-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-soft);
+  line-height: 1;
+}
+
+.reg-date-day { font-family: var(--font-display); font-size: 1.8rem; color: var(--color-brand); }
+
+.reg-date-month,
+.reg-date-year {
+  margin-top: 3px;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.reg-date-year { margin-top: 1px; font-size: 0.6rem; }
+
+.reg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
+.reg-title { font-size: 1.15rem; }
+.reg-title a { color: var(--color-text); text-decoration: none; }
+.reg-title a:hover { color: var(--color-link); text-decoration: underline; text-underline-offset: 3px; }
+.reg-head .badge { flex-shrink: 0; }
+.reg-meta { margin-top: 4px; font-size: 0.9rem; }
+
+.reg-division { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+.reg-division span {
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.reg-countdown { margin-top: 10px; font-size: 0.9rem; font-weight: 800; color: var(--color-brand); }
+
+.reg-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.reg-pending { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.reg-pending-text { margin-right: auto; font-size: 0.88rem; font-weight: 700; color: var(--color-warning); }
+
+/* Lo pagado, a la vista (D77). */
+.reg-pago { margin-top: 8px; font-size: 0.88rem; font-weight: 700; color: var(--color-text); }
+
+/* El contacto de emergencia de la inscripcion, plegado: casi nunca se toca. */
+.reg-emergencia { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-border); font-size: 0.88rem; }
+.reg-emergencia summary { font-weight: 700; color: var(--color-text); cursor: pointer; }
+.reg-emergencia form { display: grid; gap: 10px; justify-items: start; margin-top: 12px; }
+.reg-emergencia .field { width: 100%; margin: 0; }
+.reg-emergencia-estado { margin: 0; font-size: 0.82rem; color: var(--color-text-muted); }
+
+/* Mi cuenta > Ajustes: dos columnas de bloques sueltos (la rejilla es la de
+   #panel-ajustes). */
+.ajustes-columna { display: grid; gap: 28px; align-content: start; min-width: 0; }
+.ajuste-estado { margin: 10px 0 0; font-size: 0.85rem; color: var(--color-text-muted); }
+.ajuste-estado:empty { display: none; }
+
+.reg-group-title {
+  grid-column: 1 / -1;
+  margin: 14px 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* En celular las tres pestanas en una fila, parejas. */
+@media (max-width: 720px) {
+  .tabs.tabs--panel.tabs--cuenta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tabs--panel.tabs--cuenta .tab { padding: 8px 6px; font-size: 0.78rem; }
+  /* El numero ya esta en el recuadro de arriba y no cabia en la pestana. */
+  .tabs--cuenta .tab-count { display: none; }
+}
+
+@media (max-width: 520px) {
+  .reg-card { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .reg-date { height: 56px; }
+  .reg-date-day { font-size: 1.5rem; }
+  .reg-head { flex-direction: column; }
+}
+
+/* --- Carteles de equipo -------------------------------------------------------
+   Cada equipo es un cartel pegado en la pared, como los flyers de una calle de
+   noche: fondo de tinta con una trama de puntos, el numero del equipo enorme
+   en su color, el nombre en mayuscula, los puestos como barras y el codigo en
+   letra de maquina. Ocho tintas que se repiten por numero (01 cian, 02
+   magenta...) para distinguir los equipos de un vistazo; el numero y el
+   nombre siguen diciendo cual es. Sin brillos, sin animaciones y siempre
+   oscuro, en tema claro y en oscuro (pedido del dueño, 28 de octubre). Lo usan
+   la sala de Mi cuenta y la pestana Equipos de Inscritos. */
+.tinta-0 { --tinta: #8b8b94; }
+.tinta-1 { --tinta: #3fd0e0; }
+.tinta-2 { --tinta: #ff5ca8; }
+.tinta-3 { --tinta: #ffb547; }
+.tinta-4 { --tinta: #a3e04f; }
+.tinta-5 { --tinta: #a98bff; }
+.tinta-6 { --tinta: #ff7a5c; }
+.tinta-7 { --tinta: #62a8ff; }
+.tinta-8 { --tinta: #4fdcae; }
+
+.cartel {
+  --cartel-texto: #f2f2f3;
+  --cartel-suave: rgba(242, 242, 243, 0.66);
+  --cartel-linea: rgba(242, 242, 243, 0.16);
+  --cartel-aviso: #f3c46b;
+  --cartel-ok: #7fd8a8;
+  padding: 18px 20px 16px;
+  border-radius: var(--radius);
+  background-color: #121215;
+  background-image: radial-gradient(rgba(242, 242, 243, 0.07) 1px, transparent 1.4px);
+  background-size: 7px 7px;
+  color: var(--cartel-texto);
+}
+/* En tema oscuro la pagina es casi del mismo negro: un filo para que el
+   cartel no se pierda en ella. */
+:root[data-theme="dark"] .cartel,
+:root[data-theme="dark"] .team-menu-item { box-shadow: inset 0 0 0 1px rgba(242, 242, 243, 0.14); }
+
+/* Cabeza del cartel: el numero solo, separado del nombre por una linea como
+   el talon de una boleta; el nombre y su dato; los puestos a la derecha.
+   Hasta el 28 de octubre llevaba "EQUIPO" encima del numero y quedaba
+   montado sobre el borde de las cifras. */
+.cartel-cabeza {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+}
+.cartel-num {
+  display: grid;
+  align-self: stretch;
+  align-content: center;
+  margin: 0;
+  padding-right: 20px;
+  border-right: 1px solid var(--cartel-linea);
+  line-height: 1;
+}
+.cartel-etiqueta {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cartel-suave);
+}
+.cartel-num-valor {
+  min-width: 1.15em;
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 2.2rem + 2vw, 3.8rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+.cartel-nombre {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+.cartel-meta { display: block; margin-top: 4px; font-size: 0.92rem; color: var(--cartel-suave); }
+
+/* Los puestos: una barra por integrante, llena en su tinta si ya pago. */
+.cartel-cupo { display: grid; justify-items: end; gap: 8px; margin: 0; }
+.reg-card .cartel-cabeza { grid-template-columns: auto minmax(0, 1fr); }
+.reg-card .cartel-cupo { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+.cartel-barras { display: flex; gap: 4px; }
+.cartel-barras span { width: 18px; height: 8px; background: var(--cartel-linea); }
+.cartel-barras span.is-lleno { background: var(--tinta); }
+
+/* --- La sala en Mi cuenta ------------------------------------------------------
+   El cartel arriba (numero, nombre, puestos e integrantes) y debajo, en el
+   papel de siempre, el codigo para invitar. */
+.team-room {
+  margin-top: 14px;
+  padding: 0 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-page);
+}
+.team-room > :not(.cartel) { margin-left: 14px; margin-right: 14px; }
+.team-room > .cartel { border-radius: var(--radius) var(--radius) 0 0; }
+
+.team-room-title { display: grid; gap: 1px; margin: 0; }
+.team-room-count { font-family: var(--font-mono); font-size: 0.8rem; color: var(--cartel-suave); white-space: nowrap; }
+
+/* Composicion del equipo frente a la regla de su categoria. */
+.team-room-comp { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 14px 0 0; font-size: 0.84rem; color: var(--cartel-suave); }
+.team-room-comp strong { font-weight: 800; }
+.team-room-comp.is-warn strong { color: var(--cartel-aviso); }
+.team-room-comp.is-ok strong { color: var(--cartel-ok); }
+
+/* La alineacion: un renglon por integrante, numerado. */
+.team-room-members { margin: 14px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--cartel-linea); }
+.team-room-members li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 40px;
+  padding: 7px 0;
+  border-top: 1px solid var(--cartel-linea);
+  font-size: 0.92rem;
+}
+.cartel-pos {
+  flex: none;
+  width: 1.6em;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--tinta);
+}
+.team-room-name { margin-right: auto; font-weight: 700; color: var(--cartel-texto); overflow-wrap: anywhere; }
+.team-room-members .team-room-free { color: var(--cartel-suave); font-size: 0.85rem; }
+.team-room-members .team-room-free .cartel-pos { color: var(--cartel-linea); }
+
+.team-room-tag {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+.team-room-tag--pending { color: var(--cartel-aviso); }
+
+/* El codigo para invitar, como el talon de una boleta. */
+.team-room-invite {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--color-border);
+}
+
+.team-room-code { display: flex; align-items: baseline; gap: 10px; margin: 0 auto 0 0; }
+
+.team-room-code span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.team-room-code strong {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--color-text);
+  user-select: all;
+}
+
+.team-room-hint,
+.team-room-done { margin: 10px 0 0; font-size: 0.84rem; }
+.team-room-done { font-weight: 700; color: var(--color-success); }
+
+/* Quienes piden entrar al equipo: el capitan acepta o rechaza a cada uno (D67). */
+.team-requests { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--color-border); }
+.team-requests-title { margin: 0 0 6px; font-size: 0.84rem; font-weight: 700; color: var(--color-text); }
+.team-request { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.team-request + .team-request { border-top: 1px solid var(--color-border); }
+.team-request-name { flex: 1 1 160px; font-weight: 600; color: var(--color-text); }
+.team-requests-error { margin: 6px 0 0; font-size: 0.84rem; color: var(--color-danger); }
+
+/* En el formulario del evento: crear el equipo o entrar con codigo. */
+.team-box {
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-page);
+}
+
+.team-box .field { margin: 12px 0 0; }
+.segmented--block { display: flex; width: 100%; }
+.segmented--block .segmented-opt { flex: 1 1 0; }
+
+.input-code {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.input-code::placeholder { letter-spacing: 0.25em; }
+.team-status--ok { color: var(--color-success); font-weight: 700; }
+.team-status--error { color: var(--color-danger); font-weight: 700; }
+
+/* Quien llega por la invitacion de un capitan. */
+.invite-banner {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.invite-banner-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.invite-banner-team { font-family: var(--font-heading); font-size: 1.2rem; color: var(--color-text); }
+.invite-banner-sub { font-size: 0.85rem; color: var(--color-text-muted); }
+
+/* Las dos aceptaciones del registro, juntas y antes del boton. */
+.consent-group { display: grid; gap: 6px; margin: 14px 0 20px; }
+.consent-group .checkbox-field { margin: 0; }
+
+/* Tipo de documento algo mas ancho que el numero: sus opciones son largas. */
+.field-row.field-row--doc { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }

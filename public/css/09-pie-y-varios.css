@@ -1,0 +1,500 @@
+/* 09 · Pie y varios
+   Pie de página, cambio de tema, tablas en celular, páginas de pago y 404,
+   textos legales y la cabecera oscura de los paneles.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* Footer. Dos franjas: arriba la marca y las redes, abajo lo legal y el
+   cambio de tema. Antes eran cinco piezas en una sola fila: en tablet el boton
+   de tema se aplastaba en dos lineas y en celular todo caia en una pila suelta,
+   con el boton pegado a los iconos. */
+.site-footer {
+  background: var(--color-primary);
+  padding: 44px 0 26px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.85rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.footer-top,
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+
+.footer-bottom {
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.footer-tagline { display: block; margin-top: 4px; color: rgba(255, 255, 255, 0.55); }
+
+/* La invitacion a organizar (D59): una linea, sin boton ni caja. */
+.footer-organiza { margin: 12px 0 0; font-size: 0.9rem; color: rgba(255, 255, 255, 0.65); }
+.footer-organiza a { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.footer-organiza a:hover { text-decoration-thickness: 2px; }
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+.footer-links a { text-decoration: none; }
+.footer-links a:hover,
+.footer-links a:focus-visible { color: #ffffff; text-decoration: underline; }
+
+/* En celular una tabla de cinco columnas obliga a hacer scroll lateral.
+   Cada fila pasa a ser una tarjeta: la primera celda es su titulo y las demas
+   llevan su etiqueta (data-label). Lo usan Mi cuenta, Mis eventos del panel
+   e Inscritos. */
+@media (max-width: 680px) {
+  .table--stack thead { display: none; }
+  .table--stack,
+  .table--stack tbody,
+  .table--stack tr,
+  .table--stack td,
+  .table--stack th { display: block; width: 100%; }
+
+  .table-wrap .table.table--stack { min-width: 0; }
+  .table.table--stack { border: none; border-radius: 0; overflow: visible; background: transparent; }
+
+  .table--stack tr {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+
+  /* Los separadores "Próximos" / "Ya realizados" quedan como subtitulos. */
+  .table--stack tr.table-group { border: none; background: transparent; padding: 10px 0 0; margin-bottom: 8px; }
+  .table--stack tr.table-group th { padding: 0; background: transparent; }
+
+  .table--stack td {
+    border: none;
+    padding: 6px 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: right;
+  }
+
+  .table--stack td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    text-align: left;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .table--stack td .cell-sub { display: block; }
+  /* El valor se encoge y parte un correo largo en vez de salirse de la
+     tarjeta por la derecha. */
+  .table--stack td > * { min-width: 0; margin-left: auto; overflow-wrap: anywhere; }
+  /* Si el valor no cabe junto a su etiqueta (el boton del comprobante en un
+     celular angosto), baja a su propio renglon en vez de salirse. */
+  .table--stack td { flex-wrap: wrap; }
+
+  /* Titulo de la tarjeta: sin etiqueta, a la izquierda y con un filo debajo. */
+  .table--stack td.cell-title {
+    display: block;
+    text-align: left;
+    padding: 2px 0 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table--stack td.cell-title::before,
+  .table--stack td.cell-actions::before { content: none; }
+  .table--stack td.cell-actions { display: block; padding-top: 10px; }
+  .table--stack td.cell-actions .btn { width: 100%; }
+  .table--stack td.cell-actions .btn + .btn { margin-top: 8px; margin-left: 0; }
+  .table--stack .cat-chips { justify-content: flex-end; }
+}
+
+/* Cierre de un pago: confirmado, en proceso, rechazado o cancelado (D56). El
+   estado arriba como titular, la boleta con su sello y, en un equipo, el
+   cartel con el codigo para invitar. Antes era una tarjeta con un chulo
+   redondo y una frase, sin decir a que evento ni en que equipo. */
+.pago-resultado { display: grid; gap: 0; max-width: 460px; margin: 0 auto; }
+
+.pago-kicker {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.pago-titulo { margin: 6px 0 0; text-wrap: balance; }
+.pago-texto { margin: 10px 0 22px; line-height: 1.55; color: var(--color-text-muted); }
+
+.pago-equipo { display: grid; gap: 12px; margin: 0 0 16px; }
+
+.pago-codigo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 0 0; }
+.pago-codigo span {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.pago-codigo strong { font-family: var(--font-mono); font-size: 1.6rem; font-weight: 700; letter-spacing: 0.2em; color: var(--color-text); user-select: all; }
+
+.pago-pista { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--color-text-muted); }
+
+.pago-acciones { display: grid; gap: 8px; }
+
+/* La tarjeta para historias (D58): su vista chica al lado, en el mismo
+   formato vertical de Instagram, y el boton para compartirla. */
+.pago-historia {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+.pago-historia-vista { display: block; width: 96px; aspect-ratio: 9 / 16; border-radius: var(--radius); }
+.pago-historia-texto { display: grid; gap: 4px; min-width: 0; }
+.pago-historia-texto strong { font-family: var(--font-heading); font-size: 1.05rem; font-weight: 600; color: var(--color-text); }
+.pago-historia-texto p { margin: 0 0 6px; font-size: 0.86rem; line-height: 1.45; }
+
+
+/* Segunda linea al pie de un formulario: pesa menos que la primera. */
+
+/* Enlace subrayado, para los que van dentro de una frase. */
+/* Gana a la regla de .form-footer a, que quita el subrayado. */
+.form-footer a.link-underline,
+a.link-underline {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a.link-underline:hover { color: var(--color-ink); }
+
+/* Enlace de recuperacion que el admin copia y envia. */
+.reset-link-box {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.reset-link-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  background: var(--color-bg);
+}
+
+/* Texto legal plegado en el formulario de inscripcion. */
+.legal-details {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+}
+
+.legal-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.legal-details p { margin-top: 10px; }
+
+ul.prose-list {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+  color: var(--color-text-muted);
+}
+
+.prose-list li { margin-bottom: 8px; }
+.prose-list strong { color: var(--color-text); }
+
+/* --- Privacidad, Terminos y Quejas (D96) -------------------------------------
+   Cabecera con lo esencial en tres frases, indice al lado y secciones separadas. */
+.legal { background: var(--color-bg); }
+.legal-cabeza { padding: 64px 0 56px; background: var(--color-page); border-bottom: 1px solid var(--color-border); }
+.legal-cabeza h1 { max-width: 16ch; font: 400 clamp(2.6rem, 1.4rem + 4vw, 4.8rem)/1.12 var(--font-display); letter-spacing: 0.005em; text-transform: uppercase; }
+.legal-bajada { max-width: 68ch; margin-top: 18px; font-size: 1.12rem; line-height: 1.6; color: var(--color-text-muted); }
+.legal-fecha { margin-top: 12px; font-weight: 700; color: var(--color-text); }
+.legal-corto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 40px 0 0; padding: 0; list-style: none; }
+.legal-corto li { padding-top: 16px; border-top: 2px solid var(--color-text); line-height: 1.5; color: var(--color-text-muted); }
+.legal-corto strong { display: block; margin-bottom: 4px; font: 600 1.3rem/1.25 var(--font-heading); color: var(--color-text); }
+.legal-cuerpo { display: grid; grid-template-columns: 270px minmax(0, 720px); gap: 88px; padding-top: 64px; padding-bottom: 96px; }
+.legal-indice { position: sticky; top: 105px; align-self: start; max-height: calc(100vh - 125px); overflow-y: auto; }
+.legal-indice summary { list-style: none; font: 600 1.15rem/1.3 var(--font-heading); }
+.legal-indice summary::-webkit-details-marker { display: none; }
+.legal-indice ol { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: punto; }
+.legal-indice li { counter-increment: punto; }
+.legal-indice a { display: flex; gap: 12px; padding: 7px 0; line-height: 1.35; color: var(--color-text-muted); text-decoration: none; }
+.legal-indice a::before { content: counter(punto); flex: 0 0 1.4em; font-variant-numeric: tabular-nums; }
+.legal-indice a:hover, .legal-indice a[aria-current] { color: var(--color-text); }
+.legal-indice a[aria-current] { font-weight: 800; }
+.legal-texto { counter-reset: punto; font-size: 1.06rem; line-height: 1.7; }
+.legal-texto section { counter-increment: punto; scroll-margin-top: 105px; }
+.legal-texto section + section { margin-top: 44px; padding-top: 44px; border-top: 1px solid var(--color-border); }
+.legal-texto h2 { margin-bottom: 14px; font-size: clamp(1.5rem, 1.3rem + .8vw, 1.9rem); }
+.legal-texto h2::before { content: counter(punto) ". "; }
+.legal-texto :is(p, li, dd) { color: var(--color-text); }
+.legal-texto li { margin-bottom: 12px; padding-left: 4px; }
+.legal-texto ol.prose-list { margin-top: 12px; padding-left: 24px; color: var(--color-text); list-style: decimal; }
+.legal-texto :is(ul, ol, p) + p { margin-top: 16px; }
+.legal :is(p, li, dd) a { color: var(--color-link); }
+.legal .legal-indice a { color: var(--color-text-muted); }
+.legal .legal-indice a:hover, .legal .legal-indice a[aria-current] { color: var(--color-text); }
+.legal-ficha { margin: 20px 0 0; border-top: 1px solid var(--color-border); }
+.legal-ficha > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--color-border); }
+.legal-ficha > div:last-child { border-bottom: 0; }
+.legal-ficha dt { color: var(--color-text-muted); }
+.legal-ficha dd { margin: 0; overflow-wrap: anywhere; }
+.legal-quejas { padding-top: 48px; padding-bottom: 96px; }
+.legal-quejas > * { max-width: 760px; }
+.legal-quejas .form-card { max-width: 760px; margin-top: 0; padding: 0; border: 0; box-shadow: none; }
+.legal-quejas > h2 { margin: 56px 0 20px; padding-top: 48px; border-top: 1px solid var(--color-border); font-size: 1.7rem; }
+@media (max-width: 860px) {
+  .legal-cabeza { padding: 36px 0 34px; }
+  .legal-bajada { margin-top: 12px; font-size: 1.04rem; }
+  .legal-corto { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 26px; }
+  .legal-corto li { padding-top: 12px; }
+  .legal-cuerpo { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 24px; padding-bottom: 64px; }
+  .legal-indice { position: static; max-height: none; border-block: 1px solid var(--color-border); }
+  .legal-indice summary { display: flex; justify-content: space-between; align-items: center; min-height: 56px; cursor: pointer; }
+  .legal-indice summary::after { content: "Ver"; font: 700 1rem var(--font-sans); color: var(--color-link); }
+  .legal-indice[open] summary::after { content: "Cerrar"; }
+  .legal-indice ol { margin: 0 0 12px; }
+  .legal-indice a { padding: 11px 0; }
+  .legal-texto section + section { margin-top: 34px; padding-top: 34px; }
+  .legal-ficha > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .legal-quejas { padding-top: 32px; padding-bottom: 64px; }
+}
+
+/* Cambio de tema. Vive en el pie porque es una preferencia, no una accion
+   del flujo. nowrap y sin encogerse: el boton nunca se parte en
+   "MODO / CLARO". 40px de alto para que se pueda tocar con el dedo. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 800;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible { color: #ffffff; border-color: rgba(255, 255, 255, 0.5); }
+
+/* El icono mide 20px, pero el area que se toca mide 40: con 18px a pelo
+   atinarle a TikTok en el celular era cuestion de suerte. El margen negativo
+   alinea el borde del icono con el texto de la columna. */
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: -10px;
+}
+
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.65);
+  transition: color 0.15s ease;
+}
+
+.footer-social a:hover,
+.footer-social a:focus-visible { color: #ffffff; }
+
+.footer-social svg { width: 20px; height: 20px; }
+
+/* Cabecera de panel: le da identidad propia al area privada y sostiene los
+   numeros globales encima de las pestanas. */
+.panel-head {
+  background: var(--color-ink);
+  color: #f2f2f3;
+  padding: 48px 0 34px;
+}
+
+.panel-head h1 { color: #ffffff; }
+.panel-head p { color: rgba(242, 242, 243, 0.6); margin-top: 8px; }
+.panel-head + .section { padding-top: 30px; }
+
+/* El margen inferior del grid sobra dentro de la franja: ya la cierra su
+   propio padding. */
+.kpi-grid--panel { margin-top: 30px; margin-bottom: 0; }
+
+.kpi-grid--panel .kpi { border-top-color: rgba(255, 255, 255, 0.16); }
+
+.kpi-grid--panel .kpi-label { color: rgba(242, 242, 243, 0.62); }
+.kpi-grid--panel .kpi-sub { color: rgba(242, 242, 243, 0.62); }
+
+.kpi-grid--panel .kpi-value { color: #ffffff; }
+
+/* Un cero no es una alerta; un uno si. Ambar, el color de "atencion" del
+   sitio, que en la franja oscura se lee igual en los dos temas. */
+.kpi-grid--panel .kpi--alerta { border-top-color: #f3c46b; }
+.kpi-grid--panel .kpi--alerta .kpi-value { color: #f3c46b; }
+
+/* Pagina 404: la pista de la home, cortada. La linea llega hasta donde iba
+   la persona y ahi se acaba con un poste; lo que sigue del recorrido queda
+   tenue. Debajo, la direccion que pidio. Al lado, los proximos eventos como
+   una hoja de resultados. */
+.fuera {
+  flex: 1 0 auto;
+  padding: 88px 0 96px;
+  background: var(--color-page);
+}
+.fuera-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 80px;
+  align-items: start;
+}
+.fuera-pista { margin: 10px 0 36px; }
+.fuera-codigo {
+  display: block;
+  margin-bottom: 26px;
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 4rem + 7vw, 10rem);
+  line-height: 0.85;
+  color: var(--color-text);
+}
+/* La pista entera, tenue; encima el tramo recorrido y el poste donde se
+   corta. */
+.fuera-linea {
+  position: relative;
+  display: block;
+  height: 2px;
+  background: var(--color-border);
+}
+.fuera-linea::before,
+.fuera-linea::after {
+  content: '';
+  position: absolute;
+  background: var(--color-text);
+}
+.fuera-linea::before {
+  top: 0;
+  left: 0;
+  width: 62%;
+  height: 2px;
+  transform-origin: left center;
+}
+.fuera-linea::after {
+  top: -8px;
+  left: 62%;
+  width: 3px;
+  height: 18px;
+}
+.fuera-ruta {
+  display: block;
+  min-height: 1.5em;
+  padding-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fuera h1 { font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); margin-bottom: 10px; }
+.fuera-bajada { color: var(--color-text-muted); max-width: 46ch; }
+.fuera-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* Al entrar: el numero sube, la linea corre y el poste cae cuando ella
+   llega (1,8 s). Despacio, como la pista de la home. */
+.fuera-codigo { animation: fuera-sube 0.9s cubic-bezier(0.22, 1.2, 0.36, 1) backwards; }
+.fuera-linea::before { animation: fuera-corre 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.4s backwards; }
+.fuera-linea::after { animation: fuera-poste 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 1.8s backwards; }
+.fuera-ruta { animation: fuera-aparece 0.6s ease-out 2s backwards; }
+@keyframes fuera-sube { from { opacity: 0; transform: translateY(30px); } }
+@keyframes fuera-corre { from { transform: scaleX(0); } }
+@keyframes fuera-poste { from { opacity: 0; transform: scaleY(0); } }
+/* Solo el texto aparece; la pista tenue ya esta. */
+@keyframes fuera-aparece { from { color: transparent; } }
+
+.fuera-proximos { padding-top: 2px; }
+.fuera-proximos-titulo {
+  margin-bottom: 12px;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.fuera-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--color-text);
+}
+.fuera-lista li { border-bottom: 1px solid var(--color-border); }
+.fuera-evento {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.fuera-evento .meta {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.fuera-evento-titulo { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 600; line-height: 1.25; }
+.fuera-evento-lugar { font-size: 0.9rem; color: var(--color-text-muted); }
+.fuera-evento:hover .fuera-evento-titulo { text-decoration: underline; text-underline-offset: 3px; }

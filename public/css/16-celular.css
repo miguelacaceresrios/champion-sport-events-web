@@ -1,0 +1,249 @@
+/* 16 · Tablet y celular
+   Ajustes para pantallas de 860 px o menos, de 720 px o menos, y para quien
+   pidió menos movimiento. Va al final a propósito: estas reglas tienen que
+   ganarles a las de todos los archivos anteriores.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+@media (max-width: 860px) {
+  /* Equipos de Inscritos: la pared pasa a ser una tira de carteles que se
+     desliza de lado, encima del cartel grande y su tabla. */
+  .team-browser { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .team-menu { position: static; max-height: none; overflow: visible; padding: 0; }
+  .team-menu-list {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 4px 4px 10px;
+    scroll-snap-type: x mandatory;
+  }
+  .team-menu-list > li { flex: 0 0 210px; scroll-snap-align: start; }
+  .team-menu-item { height: 100%; }
+
+
+  /* La 404 en una columna: los proximos eventos debajo de los botones. */
+  .fuera { padding: 56px 0 64px; }
+  .fuera-grid { grid-template-columns: 1fr; gap: 48px; }
+
+  /* En pantalla angosta la pista corre hacia abajo: la linea pasa a la
+     izquierda y el numero se pone al lado del titulo. */
+  .steps-head { grid-template-columns: 1fr; margin-bottom: 40px; }
+  .steps-track { grid-template-columns: 1fr; }
+  .step {
+    display: grid;
+    /* Columna fija: el "01" es mas angosto que el "02" y los titulos
+       quedaban corridos. */
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 18px;
+    align-items: baseline;
+    padding: 0 0 34px 30px;
+    border-top: none;
+    border-left: 2px solid var(--pista);
+  }
+  .step::before { top: 2px; left: -9px; }
+  .step--meta { border-left-color: transparent; padding-bottom: 0; }
+  .step-number { grid-row: span 2; margin-bottom: 0; font-size: 3rem; }
+  /* El texto va en su columna, no debajo del numero. La linea que avanza
+     baja por la izquierda; la meta no tiene. */
+  .step > :not(.step-number) { grid-column: 2; }
+  .step::after { top: 0; bottom: 0; left: -2px; right: auto; width: 2px; height: auto; transform-origin: center top; }
+  .steps-track.is-armado:not(.is-run) .step::after { transform: scaleY(0); }
+
+  /* Hasta tablet el hero se apila: la foto arriba con el corte en diagonal
+     abajo y el texto despues. */
+  .hero-media {
+    position: relative;
+    left: auto;
+    height: clamp(250px, 58vw, 440px);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%);
+  }
+  .hero-media::after { background: linear-gradient(0deg, rgba(17, 17, 19, 0.55) 0%, rgba(17, 17, 19, 0) 40%); }
+  .hero-credit { right: 20px; bottom: 54px; font-size: 0.62rem; }
+  .hero-inner { padding-top: 30px; padding-bottom: 52px; }
+  .hero-copy { max-width: 560px; }
+  .hero h1 { font-size: clamp(2.3rem, 1.4rem + 3.6vw, 3.4rem); }
+  .chart-sheet { grid-template-columns: minmax(0, 1fr); }
+  .chart-card--span .reparto { grid-template-columns: minmax(0, 1fr); }
+  .chart-card { padding: 20px 18px 22px; }
+  .antes-hoja { grid-template-columns: minmax(0, 1fr); }
+  .antes-celda { padding: 18px 16px 20px; }
+}
+
+/* El menu pasa a boton antes que lo demas: en tablet los enlaces no caben a los lados
+   del logo y salian pegados unos con otros. */
+@media (max-width: 1000px) {
+  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; margin-left: -9px; }
+  /* El menu llena la pantalla: las secciones en grande arriba, la cuenta abajo, donde
+     llega el pulgar, y entre las dos los carriles del login. */
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: 80px;
+    left: 0;
+    right: 0;
+    height: calc(100vh - 80px);
+    height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 20px 28px calc(28px + env(safe-area-inset-bottom));
+    background: var(--color-bg);
+  }
+  .main-nav.is-open { display: flex; animation: menu-entra .22s ease-out; }
+  .main-nav > a {
+    padding: 11px 0;
+    color: var(--color-text);
+    font: 400 clamp(2.5rem, 11.5vw, 3.6rem)/1.12 var(--font-display);
+    letter-spacing: 0;
+  }
+  .main-nav a::after, .nav-mobile-actions .nav-link::after { display: none; }
+  /* La pagina actual, subrayada solo bajo la palabra. */
+  .main-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 9px; }
+
+  .nav-actions { display: none; }
+  .nav-mobile-actions { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; padding-top: 170px; }
+  .nav-mobile-actions::before { content: ''; position: absolute; inset: 24px -28px auto; height: 146px; background: url("../images/carriles.svg") right top / auto 220px no-repeat; opacity: .5; }
+  .main-nav .nav-mobile-actions .nav-link {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 54px;
+    padding: 0 10px;
+    border: 1px solid var(--color-text-muted);
+    border-radius: 4px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: 700 1.05rem/1.2 var(--font-sans);
+    letter-spacing: 0;
+    text-align: center;
+    text-transform: none;
+  }
+  .main-nav .nav-mobile-actions:not(.con-sesion) .nav-link--strong { border-color: var(--color-text); background: var(--color-text); color: var(--color-bg); }
+
+  /* Con el menu abierto la pagina no se mueve detras ni asoma la barra de inscribirse. */
+  .menu-abierto, .menu-abierto body { overflow: hidden; }
+  .menu-abierto .sticky-cta:not([hidden]) { display: none; }
+}
+@keyframes menu-entra { from { opacity: 0; transform: translateY(-10px); } }
+/* Celular acostado o muy bajito: sin dibujo, para que quepa. */
+@media (max-width: 1000px) and (max-height: 640px) {
+  .main-nav > a { padding: 6px 0; font-size: 2.1rem; }
+  .nav-mobile-actions { padding-top: 24px; }
+  .nav-mobile-actions::before { display: none; }
+}
+
+@media (max-width: 720px) {
+  /* Carteles de equipo: el cupo y el codigo bajan a su propio renglon. */
+  .cartel-cabeza { grid-template-columns: auto minmax(0, 1fr); }
+  .cartel-cupo { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+  .cartel-pie { grid-template-columns: minmax(0, 1fr); }
+  .cartel-codigo { grid-column: 1; grid-row: auto; justify-items: start; }
+
+  .field-row,
+  .field-row.field-row--doc { grid-template-columns: 1fr; }
+  .section-header { flex-direction: column; align-items: flex-start; }
+  /* Los botones de la cabecera (Inscritos) a lo ancho y parejos: antes
+     quedaban uno debajo del otro, cada uno de su propio ancho. */
+  .section-header .header-actions { align-self: stretch; }
+  .section-header .header-actions .btn { flex: 1 1 140px; }
+  .tabs { gap: 20px; }
+
+  .hero-lead { font-size: 1rem; }
+  .hero-media { height: clamp(250px, 64vw, 440px); }
+  /* En celular el credito caia encima de la gente de la foto. El alt de la
+     imagen ya dice que evento es. */
+  .hero-credit { display: none; }
+  .auth-page { padding: 48px 0; }
+  .form-card { padding: 28px; }
+  /* En celular la ficha de inscripcion (precio, cupos, boton) va justo
+     despues del titulo y el lugar: antes quedaba al final, debajo de la
+     descripcion y las categorias. display: contents deja ordenar las piezas
+     del evento junto con la ficha. */
+  /* stretch: con el "start" de escritorio cada pieza media lo que su texto,
+     y la linea de "Qué incluyó la inscripción" quedaba a medio ancho. */
+  .detail-layout { display: flex; flex-direction: column; gap: 0; align-items: stretch; }
+  .detail-main { display: contents; }
+  .detail-main > .prose,
+  .detail-main > .includes-box,
+  .detail-main > .divisions-box { order: 2; }
+  .detail-panel { order: 1; position: static; margin-top: 24px; scroll-margin-top: 96px; }
+
+  .sticky-cta:not([hidden]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -10px 30px -12px rgba(17, 17, 19, 0.35);
+  }
+
+  .sticky-cta-info { display: flex; flex-direction: column; min-width: 0; }
+  .sticky-cta-price { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.1; color: var(--color-text); }
+  .sticky-cta-sub { font-size: 0.8rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sticky-cta .btn { flex-shrink: 0; min-height: 48px; }
+
+  /* Que la barra no tape el pie de pagina. */
+  body.has-sticky-cta { padding-bottom: 76px; }
+  .brand-logo { height: 34px; }
+
+  /* Nuevo evento: los cinco nombres no caben. Se lee solo el del paso
+     actual, que se queda con mas espacio; los otros dejan el numero (el
+     nombre completo sigue en el aria-label de cada boton). */
+  .pasos-activo .pasos-nav { gap: 6px; margin-bottom: 22px; }
+  .pasos-nav li.is-actual { flex-grow: 3.2; }
+  .pasos-nav li:not(.is-actual) .pasos-nombre { display: none; }
+  .pasos-activo .pasos-acciones .btn { flex: 1 1 auto; }
+  .pasos-contador { flex-basis: 100%; }
+
+  /* Editor de categorias: en 320 px "Individual / Parejas / Equipos" y los
+     campos de la composicion se salian de la tarjeta. */
+  .cat-modalidad .segmented { display: flex; width: 100%; }
+  .cat-modalidad .segmented-opt { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
+  .cat-composicion-campos { flex-wrap: wrap; }
+
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 14px 16px; }
+  /* Con un numero impar de indicadores, el ultimo ocupa la fila entera. */
+  .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+
+  .footer-top,
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .footer-social { margin: -4px 0 0 -10px; }
+  /* Dos columnas parejas y renglones faciles de tocar. */
+  .footer-bottom { align-items: stretch; }
+  .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; font-size: .95rem; }
+  .footer-links a { display: flex; align-items: center; min-height: 44px; }
+  .footer-links a[href*="sic.gov"] { grid-column: 1 / -1; }
+  .footer-copy { order: 1; grid-column: 1 / -1; padding: 12px 0 4px; }
+  .theme-toggle { justify-content: center; min-height: 48px; text-align: center; }
+}
+
+/* La cinta de patrocinadores, de a dos logos por fila. */
+@media (max-width: 480px) {
+  .patrocinan-lista { width: 100%; }
+  .patrocinan-lista li { flex-basis: 50%; }
+}
+
+/* Quien pidio menos movimiento al sistema no ve deslizarse el carrusel ni
+   parpadear las tarjetas de carga. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Con la duracion casi en cero, el retraso igual los dejaba ocultos. */
+  .fuera-codigo, .fuera-linea::before, .fuera-linea::after, .fuera-ruta { animation: none; }
+}

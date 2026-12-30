@@ -1,0 +1,273 @@
+/* 14 · Secciones especiales
+   Variantes de sección, "Cómo funciona" del inicio, formularios en dos
+   columnas, fotos con QR y el modo edición de un evento.
+
+   Los archivos de css/ se cargan en orden, del 01 al 17 (public/partes/
+   cabeza.html). Con el mismo selector, gana el archivo que va después. */
+
+/* Section variants */
+.section-alt { background: var(--color-surface); }
+
+/* Tercer tono: con dos grises casi iguales las secciones se confundian. */
+.section--light { background: var(--color-bg); }
+
+/* Patrocinadores (D73, D78): una sola cinta blanca, como la franja de logos de una
+   valla o de un dorsal, con todos a la vista y del mismo tamaño, sin carrusel. Es
+   blanca tambien en el tema oscuro: casi todos los logos traen ese fondo, y uno
+   por uno se veian como cajas sueltas. */
+.patrocinan { padding: 36px 0 48px; border-top: 1px solid var(--color-border); }
+
+.patrocinan-lista {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+.patrocinan-lista li { flex: 0 0 176px; outline: 1px solid #e6e6ea; }
+
+.patrocinan-logo { display: flex; height: 104px; padding: 12px 20px; background: #ffffff; }
+.patrocinan-logo img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.2s ease; }
+a.patrocinan-logo:hover img { transform: scale(1.05); }
+
+/* Quejas y reclamos (D79): el radicado se lee como un numero de boleta. */
+.quejas-form { max-width: none; margin: 24px 0 0; }
+.radicado {
+  margin-top: 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+.radicado:focus { outline: none; }
+.radicado p { margin: 0; }
+.radicado p + p { margin-top: 6px; }
+.radicado-numero { font-family: var(--font-display); font-size: 2rem; letter-spacing: 0.02em; }
+.radicado-consulta { display: grid; gap: 10px; margin: 20px 0 0; }
+.radicado-consulta > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; }
+.radicado-consulta dt { color: var(--color-text-muted); }
+.radicado-consulta dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Como funciona. Era una lista de tres tarjetas blancas con un cuadrito
+   numerado: se leia como un formulario, no como un sitio deportivo. Ahora es
+   una franja oscura con una pista: numeros de cartel, una linea que los une
+   y la meta al final. */
+.section--steps {
+  background: var(--color-ink);
+  color: #f2f2f3;
+}
+
+.steps-head {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px 56px;
+  align-items: end;
+  margin-bottom: 56px;
+}
+
+.eyebrow {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+  color: var(--color-text-muted);
+}
+
+.section--steps .eyebrow { color: rgba(242, 242, 243, 0.6); }
+.steps-head h2 { color: #ffffff; font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.8rem); }
+.steps-head p { color: rgba(242, 242, 243, 0.72); font-size: 1.04rem; max-width: 44ch; }
+
+/* La pista: tres numeros de dorsal unidos por una linea, con la meta al
+   final. Todo a la vista y en blanco: nada que abrir ni que contar (pedido
+   del dueño, 27 de octubre: el publico es amplio y lo escondido no se
+   encuentra). Hasta entonces era el avance de cada persona, con un contador
+   "Tu avance N de 3", pasos en tres grises y un "+" para abrir cada uno. */
+.steps-track {
+  --paso-apagado: #3a3a40;
+  --paso-linea: #c9c9cf;
+  --pista: rgba(242, 242, 243, 0.14);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.step {
+  position: relative;
+  padding: 34px 32px 0 0;
+  border-top: 2px solid var(--pista);
+}
+
+/* Hito sobre la linea. */
+.step::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 0;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #ffffff;
+  transition: background-color 0.6s ease, border-color 0.6s ease;
+}
+
+/* El tramo que sale de cada hito. La meta es el final: despues de ella no
+   sigue la pista. */
+.step::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--paso-linea);
+  transform-origin: left center;
+}
+.step--meta { border-top-color: transparent; }
+.step--meta::after { display: none; }
+
+.step-number {
+  display: block;
+  margin-bottom: 18px;
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 2.6rem + 2.6vw, 5.2rem);
+  line-height: 0.9;
+  color: #ffffff;
+  transition: color 0.8s ease;
+}
+
+.step h3 { color: #ffffff; font-size: 1.45rem; margin-bottom: 8px; }
+.step p { color: rgba(242, 242, 243, 0.78); font-size: 1.02rem; max-width: 34ch; }
+
+/* La pista corriendo (js/home.js), lenta y por partes. Los pasos entran uno
+   detras de otro en gris oscuro; despues la linea avanza tramo por tramo y
+   cada numero se enciende cuando la linea llega a su hito. Sin JavaScript, o
+   con "menos movimiento", se ve completa y quieta. Las animaciones van con
+   "backwards": al terminar, cada pieza vuelve a su estilo.
+
+   Linea de tiempo (s):  0.0-1.6  entran los pasos (0.35 entre uno y otro)
+                         1.2      se enciende el hito 1 y su numero
+                         1.7-2.9  tramo 1        2.9  hito 2
+                         3.1-4.3  tramo 2        4.3  la meta */
+.steps-track.is-armado:not(.is-run) .step-number,
+.steps-track.is-armado:not(.is-run) .step h3,
+.steps-track.is-armado:not(.is-run) .step > p,
+.steps-track.is-armado:not(.is-run) .step::before { opacity: 0; }
+.steps-track.is-armado:not(.is-run) .step::after { transform: scaleX(0); }
+/* Mientras no llega la linea, todo en gris apagado. */
+.steps-track.is-armado:not(.is-run) .step .step-number { color: var(--paso-apagado); }
+.steps-track.is-armado:not(.is-run) .step::before { background: var(--paso-fondo, var(--color-ink)); border-color: var(--paso-apagado); }
+.steps-track.is-armado .step::after { transition: transform 1.2s cubic-bezier(0.45, 0, 0.25, 1); }
+
+.steps-track.is-run .step-number { animation: paso-numero 0.9s cubic-bezier(0.22, 1.2, 0.36, 1) backwards; }
+.steps-track.is-run .step h3,
+.steps-track.is-run .step > p { animation: paso-texto 0.8s ease-out 0.25s backwards; }
+.steps-track.is-run .step::before { animation: hito-salta 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.9s backwards; }
+
+.steps-track.is-run .step:nth-child(2) .step-number { animation-delay: 0.35s; }
+.steps-track.is-run .step:nth-child(2) h3,
+.steps-track.is-run .step:nth-child(2) > p { animation-delay: 0.6s; }
+.steps-track.is-run .step:nth-child(3) .step-number { animation-delay: 0.7s; }
+.steps-track.is-run .step:nth-child(3) h3,
+.steps-track.is-run .step:nth-child(3) > p { animation-delay: 0.95s; }
+.steps-track.is-run .step:nth-child(2)::before { animation-delay: 1.25s; }
+.steps-track.is-run .step:nth-child(3)::before { animation-delay: 1.6s; }
+
+/* Cada numero y su hito se encienden cuando llega la linea. */
+.steps-track.is-run .step:nth-child(1) .step-number,
+.steps-track.is-run .step:nth-child(1)::before { transition-delay: 1.2s; }
+.steps-track.is-run .step:nth-child(2) .step-number,
+.steps-track.is-run .step:nth-child(2)::before { transition-delay: 2.9s; }
+.steps-track.is-run .step:nth-child(3) .step-number,
+.steps-track.is-run .step:nth-child(3)::before { transition-delay: 4.3s; }
+
+/* Los tramos, uno detras del otro. */
+.steps-track.is-run .step:nth-child(1)::after { transition-delay: 1.7s; }
+.steps-track.is-run .step:nth-child(2)::after { transition-delay: 3.1s; }
+
+@keyframes paso-numero { from { opacity: 0; transform: translateY(40px); } }
+@keyframes paso-texto { from { opacity: 0; transform: translateY(14px); } }
+@keyframes hito-salta {
+  0% { opacity: 0; transform: scale(0); }
+  70% { opacity: 1; transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+
+/* Formularios en dos columnas y secciones */
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+/* Con la clase de la tarjeta delante: ".form-card h2" le ganaba y en el
+   registro "Tus datos" salia del tamano de un titulo de pagina. */
+.form-section-title,
+.form-card .form-section-title {
+  font-size: 1.05rem;
+  margin: 8px 0 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}
+
+.checkbox-field {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.92rem;
+  color: var(--color-text);
+  margin: 4px 0 18px;
+  cursor: pointer;
+}
+
+.checkbox-field input { margin-top: 3px; flex-shrink: 0; }
+.checkbox-field--tight { margin: 8px 0 0; }
+.checkbox-note { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--color-text-muted); }
+
+/* Boton de las fotos en la ficha del evento, con su camara. */
+.photos-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+.photos-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* QR de las fotos en el formulario del evento (modo edicion). */
+.photos-qr {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+  margin: 4px 0 20px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-page);
+}
+
+/* Fondo blanco fijo: en el tema oscuro el QR tiene que seguir leyendose. */
+.photos-qr-img { flex-shrink: 0; border-radius: var(--radius-sm); background: #ffffff; }
+.photos-qr-body { flex: 1 1 260px; min-width: 0; }
+.photos-qr-title { margin: 0; font-family: var(--font-heading); font-size: 1.05rem; font-weight: 600; color: var(--color-text); }
+.photos-qr-link { overflow-wrap: anywhere; }
+.photos-qr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* Panel del organizador: el formulario de evento en modo edicion. */
+.edit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: 0.92rem;
+}
+
+.edit-banner strong { color: var(--color-text); }

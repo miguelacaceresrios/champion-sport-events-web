@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Champion Sport Events — Eventos deportivos e inscripciones</title>
+  <meta name="description" content="Champion Sport Events: inscríbete a eventos deportivos. Revisa fechas, cupos y precios, y paga en línea de forma segura.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Champion Sport Events">
+  <meta property="og:description" content="Inscríbete a los eventos deportivos de Champion Sport Events y paga en línea.">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado activo=/ -->
+
+  <main>
+    <!-- El hero es la marca y no habla de ningun evento: los eventos van en
+         el carrusel de abajo. -->
+    <section class="hero" id="hero">
+      <div class="hero-media">
+        <!-- El video del Festival 2026, sin sonido. Debajo queda un cuadro suyo: es lo
+             que se ve mientras carga, con ahorro de datos o con "menos movimiento"
+             (js/videos.js). -->
+        <img src="images/festival-2026-cuadro.webp" width="800" height="450" alt="Atletas en la salida del Champion Fitness Festival 2026">
+        <video class="con-vida" data-src="videos/portada-2026.mp4" data-src-hd="videos/portada-2026-hd.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <p class="hero-credit">Champion Fitness Festival 2026</p>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <!-- Los textos de la portada se cambian en Admin > Ajustes (D81). -->
+          <h1>{{portada:titulo}}</h1>
+          <p class="hero-lead">{{portada:bajada}}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- La proxima carrera, en grande (D89). La llena js/home.js con el evento
+         publicado mas cercano. Los realizados estan en Eventos. -->
+    <section class="anos" id="sigue" aria-label="La próxima carrera" hidden>
+      <div class="anos-fila" id="sigue-fila"></div>
+    </section>
+
+    <!-- Si hay mas de uno por venir, los demas van aqui en carrusel: con muchos,
+         una grilla larga empujaba todo lo demas hacia abajo. -->
+    <section class="section section-alt" id="otros-eventos" aria-labelledby="otros-eventos-titulo" hidden>
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 id="otros-eventos-titulo">Más fechas</h2>
+            <p>{{portada:proximos}}</p>
+          </div>
+          <div class="carousel-head-actions">
+            <div class="carousel-nav" id="agenda-nav" hidden>
+              <button class="carousel-btn" type="button" id="agenda-prev" aria-label="Eventos anteriores" aria-controls="otros-eventos-grid">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button class="carousel-btn" type="button" id="agenda-next" aria-label="Más eventos" aria-controls="otros-eventos-grid">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="event-carousel" id="otros-eventos-grid" role="region" aria-roledescription="carrusel" aria-label="Carrusel de próximos eventos" tabindex="0"></div>
+        <!-- En celular, en vez de las flechas: cuanto de la fila se ve y por
+             donde va. Se desliza en las tarjetas, con el dedo. -->
+        <div class="carousel-bar" id="agenda-bar" aria-hidden="true" hidden><span class="carousel-bar-thumb" id="agenda-bar-thumb"></span></div>
+      </div>
+    </section>
+
+    <section class="section section--steps" aria-labelledby="steps-title">
+      <div class="container">
+        <div class="steps-head">
+          <div>
+            <span class="eyebrow">Cómo funciona</span>
+            <h2 id="steps-title">{{portada:pasos_titulo}}</h2>
+          </div>
+          <p>{{portada:pasos_bajada}}</p>
+        </div>
+
+        <!-- Los tres pasos, todo a la vista: nada que abrir, que contar ni
+             que tocar. La linea los recorre una vez al llegar (js/home.js). -->
+        <ol class="steps-track" id="steps-track">
+          <li class="step">
+            <span class="step-number" aria-hidden="true">01</span>
+            <h3>{{portada:paso1_titulo}}</h3>
+            <p>{{portada:paso1_texto}}</p>
+          </li>
+          <li class="step">
+            <span class="step-number" aria-hidden="true">02</span>
+            <h3>{{portada:paso2_titulo}}</h3>
+            <p>{{portada:paso2_texto}}</p>
+          </li>
+          <li class="step step--meta">
+            <span class="step-number" aria-hidden="true">03</span>
+            <h3>{{portada:paso3_titulo}}</h3>
+            <p>{{portada:paso3_texto}}</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Para quien organiza (D89): solo la invitacion, lo demas esta en su pagina.
+         La comision sale de Admin > Ajustes. -->
+    <section class="monta" aria-labelledby="monta-titulo">
+      <div class="container">
+        <div>
+          <h2 class="titular" id="monta-titulo">¿Organizas una carrera?</h2>
+          <p>Usa nuestro sistema para inscribir y cobrar: {{cobro:comision}} por atleta, sin mensualidad.</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/organizadores">Ver cómo funciona</a>
+      </div>
+    </section>
+
+    <!-- Los patrocinadores (D73). Los pone js/patrocinadores.js; sin ninguno
+         no sale. -->
+    <section class="patrocinan" id="patrocinan" aria-labelledby="patrocinan-titulo" hidden>
+      <div class="container">
+        <h2 class="eyebrow" id="patrocinan-titulo">Patrocinan</h2>
+        <ul class="patrocinan-lista" id="patrocinan-lista"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/videos.js?v=4b96d56f"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/patrocinadores.js?v=b2994324"></script>
+  <script src="js/carriles.js?v=189db87c"></script>
+  <script src="js/home.js?v=d4f7dbcd"></script>
+</body>
+</html>

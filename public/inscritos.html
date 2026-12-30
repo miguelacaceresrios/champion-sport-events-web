@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscritos — Champion Sport Events</title>
+  <meta name="description" content="Lista de inscritos de un evento.">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado -->
+
+  <main>
+    <section class="section" id="page" hidden>
+      <div class="container">
+
+        <p class="volver-panel"><a class="link-underline" href="/panel">Volver al panel</a></p>
+        <div class="section-header">
+          <div>
+            <span class="detail-date" id="ev-meta"></span>
+            <h1 id="ev-title" class="mt-1"></h1>
+            <p id="ev-subtitle"></p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" type="button" id="escribir-btn" hidden>Escribir a los inscritos</button>
+            <button class="btn btn-secondary" type="button" id="agregar-btn" hidden>Agregar inscripción</button>
+            <a class="btn btn-primary" id="csv-link" download hidden>Descargar CSV</a>
+          </div>
+        </div>
+
+        <div class="alert alert-error" role="alert" id="page-alert" hidden></div>
+
+        <!-- Antes del evento se trabaja la lista; ese dia, la mesa de entrega
+             (D68): un solo buscador para kits y camisetas. -->
+        <div class="tabs tabs--panel" role="tablist" aria-label="Secciones del evento" id="vista-tabs">
+          <button class="tab" type="button" role="tab" id="vista-tab-lista" aria-controls="vista-lista" aria-selected="true">Inscritos</button>
+          <button class="tab" type="button" role="tab" id="vista-tab-dia" aria-controls="vista-dia" aria-selected="false" tabindex="-1">Día del evento</button>
+          <button class="tab" type="button" role="tab" id="vista-tab-numeros" aria-controls="vista-numeros" aria-selected="false" tabindex="-1">Cómo va</button>
+          <button class="tab" type="button" role="tab" id="vista-tab-resultados" aria-controls="vista-resultados" aria-selected="false" tabindex="-1">Resultados</button>
+        </div>
+
+        <!-- La tabla del cronometraje (D98). La maneja js/resultados-panel.js. -->
+        <section class="res" id="vista-resultados" role="tabpanel" aria-labelledby="vista-tab-resultados" hidden>
+          <div class="alert alert-error" role="alert" id="res-alerta" hidden></div>
+          <div class="res-publicado" id="res-publicado" hidden>
+            <p><strong id="res-cuantos"></strong></p>
+            <a class="btn btn-secondary" id="res-ver" target="_blank" rel="noopener">Ver en la página</a>
+            <button class="btn btn-secondary btn-danger" type="button" id="res-quitar">Quitar</button>
+          </div>
+
+          <h2 id="res-subir-titulo">Subir la tabla</h2>
+          <p>Con sus títulos arriba: <strong>Puesto, Nombre, Categoría y Tiempo</strong> (o Puntos). También puede llevar Equipo.</p>
+          <div class="field">
+            <label for="res-archivo">Elige el Excel o el CSV</label>
+            <input type="file" id="res-archivo" accept=".xlsx,.csv,.txt,.xls">
+          </div>
+          <div class="field">
+            <label for="res-pegado">O copia la tabla en Excel y pégala aquí</label>
+            <textarea id="res-pegado" rows="4" spellcheck="false"></textarea>
+          </div>
+          <button class="btn btn-secondary" type="button" id="res-leer">Revisar lo pegado</button>
+
+          <div class="res-previa" id="res-previa" hidden>
+            <h3 id="res-total"></h3>
+            <div class="table-wrap">
+              <table class="table table--card table--stack table--dense">
+                <thead id="res-cabeza"></thead>
+                <tbody id="res-muestra"></tbody>
+              </table>
+            </div>
+            <p id="res-fuera"></p>
+            <div class="res-botones">
+              <button class="btn btn-primary" type="button" id="res-publicar">Publicar resultados</button>
+              <button class="btn btn-secondary" type="button" id="res-cancelar">Cancelar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Como va el evento en numeros (D82). Lo llena js/numeros-panel.js al abrir
+             la pestaña. -->
+        <section class="numeros" id="vista-numeros" role="tabpanel" aria-labelledby="vista-tab-numeros" hidden>
+          <p class="numeros-estado" id="numeros-estado" role="status">Cargando…</p>
+          <div class="chart-sheet" id="numeros-hoja" hidden>
+            <div class="chart-card chart-card--span">
+              <h3>Camino a la meta</h3>
+              <p class="chart-sub numeros-resumen" id="camino-resumen"></p>
+              <div class="chart-mount" id="chart-camino"></div>
+            </div>
+            <div class="chart-card">
+              <h3>De la visita al pago</h3>
+              <p class="chart-sub">Quien se inscribió por su cuenta: el capitán o quien va solo</p>
+              <div class="chart-mount" id="chart-embudo"></div>
+            </div>
+            <div class="chart-card">
+              <h3>De dónde llegan</h3>
+              <p class="chart-sub">Visitas a la página del evento, últimos 30 días</p>
+              <div class="chart-mount" id="chart-origenes-evento"></div>
+            </div>
+            <div class="chart-card">
+              <h3>La plata, por forma de pago</h3>
+              <p class="chart-sub" id="plata-sub"></p>
+              <div class="chart-mount" id="chart-plata"></div>
+            </div>
+            <div class="chart-card">
+              <h3>Lo recaudado por semana</h3>
+              <p class="chart-sub">Inscripciones, pólizas y camisetas, de lunes a domingo</p>
+              <div class="chart-mount" id="chart-plata-semana"></div>
+            </div>
+            <div class="chart-card chart-card--span">
+              <h3>Quiénes van</h3>
+              <p class="chart-sub" id="participantes-sub"></p>
+              <div class="numeros-trio">
+                <div><h4>Género</h4><div class="chart-mount" id="chart-genero-evento"></div></div>
+                <div><h4>Edad el día del evento</h4><div class="chart-mount" id="chart-edad-evento"></div></div>
+                <div><h4>Ciudad</h4><div class="chart-mount" id="chart-ciudad-evento"></div></div>
+              </div>
+            </div>
+            <div class="chart-card chart-card--span numeros-pie">
+              <div id="numeros-compartir"></div>
+              <div class="numeros-contador">
+                <h4>Para el contador</h4>
+                <p>Cada cobro con la fecha, el documento, el valor y la forma de pago.</p>
+                <a class="btn btn-secondary" id="pagos-csv" download>Descargar pagos</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="dia" id="vista-dia" role="tabpanel" aria-labelledby="vista-tab-dia" hidden>
+          <p class="dia-cuenta" id="dia-cuenta" role="status"></p>
+          <div class="search-field dia-buscador">
+            <label class="visually-hidden" for="dia-buscar">Buscar a la persona</label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="dia-buscar" placeholder="Nombre, documento o equipo" autocomplete="off">
+          </div>
+          <p class="dia-aviso" id="dia-aviso" role="alert" hidden></p>
+          <div class="dia-lista" id="dia-lista"></div>
+          <p class="dia-nota" id="dia-nota" hidden></p>
+        </section>
+
+        <div id="vista-lista" role="tabpanel" aria-labelledby="vista-tab-lista">
+        <div class="kpi-grid" id="kpis"></div>
+
+        <!-- Lo que hay que encargar para el kit y como se arman las llaves. -->
+        <dl class="summary-lines">
+          <div id="sizes-line" hidden><dt>Tallas pagadas</dt><dd id="sizes-values"></dd></div>
+          <div id="divisions-line" hidden><dt>Categorías</dt><dd id="divisions-values"></dd></div>
+          <div id="teams-line" hidden><dt>Equipos</dt><dd id="teams-values"></dd></div>
+          <div id="polizas-line" hidden><dt>Pólizas</dt><dd id="polizas-values"></dd></div>
+          <div id="manual-line" hidden><dt>Fuera de Mercado Pago</dt><dd id="manual-values"></dd></div>
+        </dl>
+
+        <!-- Lo que hay que mover antes de la salida, junto: pagos sin terminar,
+             equipos incompletos, menores de edad e indicaciones medicas. Solo
+             sale lo que tiene algo, y nada cuando el evento ya empezo
+             (js/inscritos.js). -->
+        <section class="antes" id="antes" aria-labelledby="antes-titulo" hidden>
+          <div class="antes-cabeza">
+            <h2 id="antes-titulo">Antes del evento</h2>
+            <p id="antes-plazo"></p>
+          </div>
+          <div class="antes-hoja" id="antes-hoja"></div>
+        </section>
+
+        <!-- Con equipos, la lista se ve por persona o por equipo: cada equipo
+             en su ficha, con el capitan, los telefonos y quien ya pago. -->
+        <div class="tabs tabs--panel" role="tablist" aria-label="Ver los inscritos" id="reg-tabs" hidden>
+          <button class="tab" type="button" role="tab" id="tab-personas" aria-controls="panel-personas" aria-selected="true">Personas<span class="tab-count" id="count-personas"></span></button>
+          <button class="tab" type="button" role="tab" id="tab-equipos" aria-controls="panel-equipos" aria-selected="false" tabindex="-1">Equipos<span class="tab-count" id="count-equipos"></span></button>
+        </div>
+
+        <!-- Mesa de entrega de kits: se busca a la persona (por nombre,
+             documento o equipo) y se marca que recogio el suyo. -->
+        <div class="block-head block-head--row reg-toolbar" id="reg-toolbar" hidden>
+          <p class="reg-kits" id="reg-kits" role="status"></p>
+          <div class="search-field">
+            <label class="visually-hidden" for="reg-search">Buscar un inscrito</label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="reg-search" placeholder="Nombre, documento o equipo" autocomplete="off">
+          </div>
+        </div>
+
+        <div id="panel-personas">
+        <div class="table-wrap">
+          <table class="table table--card table--stack table--dense" id="reg-table">
+            <thead>
+              <tr>
+                <th>Participante</th>
+                <th>Contacto</th>
+                <th>Edad</th>
+                <th id="th-talla" hidden>Talla</th>
+                <th id="th-division" hidden>Categoría</th>
+                <th id="th-team" hidden>Equipo</th>
+                <th>Emergencia</th>
+                <th>Indicaciones médicas</th>
+                <th>Estado</th>
+                <th>Kit</th>
+              </tr>
+            </thead>
+            <tbody id="reg-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="reg-empty" hidden>Todavía no hay inscritos en este evento.</div>
+        <div class="empty-state" id="reg-no-match" hidden>Nadie de la lista coincide con la búsqueda.</div>
+        </div>
+
+        <!-- Equipos: la pared de carteles y la tabla del elegido
+             (js/inscritos.js). En celular la pared es una tira que se desliza. -->
+        <div id="panel-equipos" hidden>
+          <div class="team-browser">
+            <nav class="team-menu" aria-label="Equipos del evento">
+              <ol class="team-menu-list" id="team-menu"></ol>
+            </nav>
+            <section class="team-detail" id="team-detail" aria-live="polite"></section>
+          </div>
+          <div class="empty-state" id="team-no-match" hidden>Ningún equipo coincide con la búsqueda.</div>
+        </div>
+
+        <!-- La camiseta oficial del evento (D66): cuantas van de cada talla, para
+             mandarlas a hacer, y la lista para entregarlas. Desde D81 sus modelos
+             se crean aqui, con sus fotos (js/camisetas-panel.js). -->
+        <section class="camisetas-panel" id="camisetas-panel" hidden>
+          <h2>Camiseta oficial</h2>
+          <p class="camisetas-cuenta" id="camisetas-cuenta"></p>
+          <div class="table-wrap" id="camisetas-resumen-tabla" hidden>
+            <table class="table table--card table--dense">
+              <thead><tr id="camisetas-resumen-cabeza"></tr></thead>
+              <tbody id="camisetas-resumen"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap" id="camisetas-tabla" hidden>
+            <table class="table table--card table--stack table--dense">
+              <thead><tr><th>Quién</th><th>Modelo</th><th>Talla</th><th>Cantidad</th><th>Entrega</th></tr></thead>
+              <tbody id="camisetas-lista"></tbody>
+            </table>
+          </div>
+          <!-- Sin tocar el codigo (D69, D81): los modelos con su precio, sus tallas y
+               sus fotos, y si la pagina recibe pedidos. -->
+          <div class="camisetas-ajustes">
+            <h3>Modelos</h3>
+            <ul class="camisetas-fichas" id="camisetas-fichas" hidden></ul>
+            <button class="btn btn-secondary" type="button" id="camisetas-agregar" hidden>Agregar modelo</button>
+            <label class="checkbox-field" id="camisetas-recibe-campo" hidden>
+              <input type="checkbox" id="camisetas-recibe">
+              <span>Recibir pedidos en la web</span>
+            </label>
+            <p class="camisetas-guardado" id="camisetas-guardado" role="status" hidden></p>
+          </div>
+        </section>
+
+        <!-- Cancelar o reactivar el evento: al final y aparte. Arriba, junto a
+             "Descargar CSV", en el celular se tocaba sin querer. -->
+        <div class="estado-evento">
+          <p id="status-text"></p>
+          <button class="btn btn-secondary" type="button" id="status-btn"></button>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="denied" hidden>
+      <div class="container">
+        <div class="empty-state" id="denied-text">No tienes acceso a este evento.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lo que la organizacion hace a mano (D79). Lo maneja js/inscripcion-manual.js. -->
+  <dialog class="dialog" id="agregar-dialog" aria-labelledby="agregar-titulo">
+    <form id="agregar-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="agregar-titulo">Agregar inscripción</h2>
+        <button class="dialog-close" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <p class="dialog-lead">Para quien pagó en efectivo o por transferencia, o para una cortesía. Quien paga por la web no necesita esto.</p>
+      <div class="alert alert-error" role="alert" id="agregar-alert" hidden></div>
+
+      <div class="field">
+        <label for="ag-correo">Correo</label>
+        <input type="email" id="ag-correo" name="correo" required maxlength="160" autocomplete="off">
+        <p class="field-hint" id="ag-cuenta">Ahí le llega su inscripción. Si no tiene cuenta, se la creamos.</p>
+      </div>
+
+      <div id="ag-persona">
+        <div class="field">
+          <label for="ag-nombre">Nombre completo</label>
+          <input type="text" id="ag-nombre" name="nombre" maxlength="120" autocomplete="off">
+        </div>
+        <div class="field-row field-row--doc">
+          <div class="field">
+            <label for="ag-doc-tipo">Documento</label>
+            <select id="ag-doc-tipo" name="document_type">
+              <option value="">Elige</option>
+              <option value="CC">Cédula de ciudadanía</option>
+              <option value="TI">Tarjeta de identidad</option>
+              <option value="CE">Cédula de extranjería</option>
+              <option value="PPT">Permiso por protección temporal (PPT)</option>
+              <option value="PA">Pasaporte</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ag-doc-numero">Número</label>
+            <input type="text" id="ag-doc-numero" name="document_number" maxlength="20" autocomplete="off">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ag-telefono">Teléfono</label>
+            <input type="tel" id="ag-telefono" name="phone" maxlength="25" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="ag-nacimiento">Fecha de nacimiento</label>
+            <input type="date" id="ag-nacimiento" name="birth_date">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ag-genero">Género</label>
+            <select id="ag-genero" name="gender">
+              <option value="">Elige</option>
+              <option value="femenino">Femenino</option>
+              <option value="masculino">Masculino</option>
+              <option value="otro">Otro</option>
+              <option value="prefiero_no_decir">Prefiero no decir</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ag-ciudad">Ciudad</label>
+            <input type="text" id="ag-ciudad" name="city" maxlength="80" autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="ag-emergencia">Contacto de emergencia</label>
+          <input type="text" id="ag-emergencia" name="emergency_name" maxlength="120" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="ag-emergencia-tel">Su teléfono</label>
+          <input type="tel" id="ag-emergencia-tel" name="emergency_phone" maxlength="25" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="ag-medicas">Alergias o condiciones médicas (opcional)</label>
+        <textarea id="ag-medicas" name="medical_notes" rows="2" maxlength="500"></textarea>
+      </div>
+
+      <fieldset class="field field--plain" id="ag-modo" hidden>
+        <legend class="field-legend">Equipo</legend>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="modo" value="crear" checked> Crea un equipo</label>
+          <label class="radio-option"><input type="radio" name="modo" value="entrar"> Entra a un equipo</label>
+        </div>
+      </fieldset>
+      <div class="field" id="ag-categoria" hidden>
+        <label for="ag-division">Categoría</label>
+        <select id="ag-division" name="division_id"><option value="">Elige</option></select>
+      </div>
+      <div class="field" id="ag-equipo" hidden>
+        <label for="ag-equipo-nombre">Nombre del equipo</label>
+        <input type="text" id="ag-equipo-nombre" name="team_name" maxlength="60" autocomplete="off">
+        <p class="field-hint">Queda de capitán. En Mi cuenta tiene el código para sus compañeros.</p>
+      </div>
+      <div class="field" id="ag-entrar" hidden>
+        <label for="ag-team-code">A qué equipo</label>
+        <select id="ag-team-code" name="team_code"><option value="">Elige</option></select>
+        <p class="field-hint">Solo equipos ya pagos con puestos libres. No paga nada.</p>
+      </div>
+
+      <div id="ag-pago">
+        <fieldset class="field field--plain">
+          <legend class="field-legend">Cómo pagó</legend>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="metodo" value="efectivo" checked> Efectivo</label>
+            <label class="radio-option"><input type="radio" name="metodo" value="transferencia"> Transferencia</label>
+            <label class="radio-option"><input type="radio" name="metodo" value="cortesia"> Cortesía</label>
+          </div>
+        </fieldset>
+        <label class="checkbox-field" id="ag-poliza" hidden>
+          <input type="checkbox" name="poliza">
+          <span>Con póliza deportista</span>
+        </label>
+        <div class="field" id="ag-monto">
+          <label for="ag-valor">Valor recibido, en pesos</label>
+          <input type="number" id="ag-valor" name="monto" min="0" step="1">
+          <p class="field-hint">Lo que se recibió de verdad: es lo que suma en Recaudado.</p>
+        </div>
+      </div>
+
+      <label class="checkbox-field">
+        <input type="checkbox" name="autorizo">
+        <span>Firmó el deslinde y autorizó el uso de sus datos.</span>
+      </label>
+
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-cerrar>Cancelar</button>
+        <button class="btn btn-primary" type="submit" id="agregar-enviar">Agregar inscripción</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="cambio-dialog" aria-labelledby="cambio-titulo">
+    <div class="dialog-head">
+      <h2 id="cambio-titulo">Cambiar inscripción</h2>
+      <button class="dialog-close" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p class="dialog-lead" id="cambio-persona"></p>
+    <p class="field-hint">Solo para corregir errores: quien se inscribe no puede cambiarse solo. Le avisamos por correo.</p>
+    <div class="alert alert-error" role="alert" id="cambio-alert" hidden></div>
+    <form class="cambio-bloque" id="cambio-equipo-form" novalidate>
+      <div class="field">
+        <label for="cambio-equipo">Pasar a otro equipo</label>
+        <select id="cambio-equipo" name="team_code"></select>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="submit">Pasar a este equipo</button>
+    </form>
+    <form class="cambio-bloque" id="cambio-categoria-form" novalidate>
+      <div class="field">
+        <label for="cambio-categoria">Cambiar de categoría</label>
+        <select id="cambio-categoria" name="division_id"></select>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="submit">Cambiar categoría</button>
+    </form>
+    <div class="cambio-bloque" id="cambio-anular">
+      <p class="field-hint" id="cambio-anular-nota"></p>
+      <button class="btn btn-secondary btn-sm btn-danger" type="button" id="cambio-anular-btn">Anular inscripción</button>
+    </div>
+    <!-- Devolver lo pagado por Mercado Pago sin entrar alla (D81). -->
+    <div class="cambio-bloque" id="cambio-devolver" hidden>
+      <p class="field-hint" id="cambio-devolver-nota"></p>
+      <button class="btn btn-secondary btn-sm btn-danger" type="button" id="cambio-devolver-btn">Devolver el pago</button>
+    </div>
+    <p class="field-hint" id="cambio-nada" hidden>No hay nada que cambiar aquí.</p>
+  </dialog>
+
+  <!-- Escribirles a todos los inscritos (D81). Lo maneja js/mensajes-panel.js. -->
+  <dialog class="dialog" id="escribir-dialog" aria-labelledby="escribir-titulo">
+    <div class="dialog-head">
+      <h2 id="escribir-titulo">Escribir a los inscritos</h2>
+      <button class="dialog-close" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p class="dialog-lead" id="escribir-cuantos"></p>
+    <form id="escribir-form" novalidate>
+      <div class="alert alert-error" role="alert" id="escribir-alert" hidden></div>
+      <div class="alert alert-success" role="status" id="escribir-ok" hidden></div>
+      <div class="field">
+        <label for="escribir-asunto">Asunto</label>
+        <input type="text" id="escribir-asunto" name="asunto" maxlength="120" placeholder="Ej: Cambió la hora de entrega de kits" required>
+      </div>
+      <div class="field">
+        <label for="escribir-mensaje">Mensaje</label>
+        <textarea id="escribir-mensaje" name="mensaje" rows="6" maxlength="2000" required></textarea>
+        <p class="field-hint">El correo lleva también la fecha, el lugar y un botón a la página del evento.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-cerrar>Cancelar</button>
+        <button class="btn btn-primary" type="submit" id="escribir-enviar">Enviar</button>
+      </div>
+    </form>
+    <section class="escribir-historial" id="escribir-historial" hidden>
+      <h3>Ya enviados</h3>
+      <ul id="escribir-lista"></ul>
+    </section>
+  </dialog>
+
+  <dialog class="dialog" id="modelo-dialog" aria-labelledby="modelo-titulo">
+    <div class="dialog-head">
+      <h2 id="modelo-titulo">Agregar modelo</h2>
+      <button class="dialog-close" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <form id="modelo-form" novalidate>
+      <div class="alert alert-error" role="alert" id="modelo-alert" hidden></div>
+      <div class="field">
+        <label for="modelo-nombre">Nombre</label>
+        <input type="text" id="modelo-nombre" name="nombre" maxlength="40" placeholder="Ej: Manga larga" required>
+      </div>
+      <div class="field">
+        <label for="modelo-detalle">Detalle (opcional)</label>
+        <input type="text" id="modelo-detalle" name="detalle" maxlength="80" placeholder="Ej: Camiseta azul cian">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="modelo-precio">Precio en pesos</label>
+          <input type="number" id="modelo-precio" name="precio" min="1000" step="1000" inputmode="numeric" required>
+        </div>
+        <div class="field">
+          <label for="modelo-color">Color detrás de la camiseta</label>
+          <input type="color" id="modelo-color" name="color" value="#4db5f2">
+        </div>
+      </div>
+      <fieldset class="field field--plain">
+        <legend class="field-legend">Tallas que se venden</legend>
+        <div class="modelo-tallas" id="modelo-tallas"></div>
+      </fieldset>
+      <fieldset class="field field--plain" id="modelo-agotadas-campo" hidden>
+        <legend class="field-legend">Agotadas</legend>
+        <div class="modelo-tallas" id="modelo-agotadas"></div>
+      </fieldset>
+      <div class="field-row">
+        <div class="field">
+          <label for="modelo-frente">Foto de frente</label>
+          <input type="file" id="modelo-frente" accept="image/png,image/webp,image/jpeg">
+          <img class="image-preview modelo-foto" id="modelo-frente-vista" alt="Foto de frente" hidden>
+        </div>
+        <div class="field">
+          <label for="modelo-espalda">Foto de espalda</label>
+          <input type="file" id="modelo-espalda" accept="image/png,image/webp,image/jpeg">
+          <img class="image-preview modelo-foto" id="modelo-espalda-vista" alt="Foto de espalda" hidden>
+        </div>
+      </div>
+      <p class="field-hint">Mejor en PNG con el fondo transparente: así la camiseta queda sobre el color de la página.</p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary btn-sm btn-danger" type="button" id="modelo-quitar" hidden>Quitar modelo</button>
+        <button class="btn btn-ghost" type="button" data-cerrar>Cancelar</button>
+        <button class="btn btn-primary" type="submit" id="modelo-guardar">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/charts.js?v=18a6da60"></script>
+  <script src="js/numeros-panel.js?v=69eeb279"></script>
+  <script src="js/leer-tabla.js?v=93f4853e"></script>
+  <script src="js/resultados-panel.js?v=fc609fc3"></script>
+  <script src="js/dia-evento.js?v=fa8ac8d4"></script>
+  <script src="js/camisetas-panel.js?v=08227ccc"></script>
+  <script src="js/mensajes-panel.js?v=e3f8dcb4"></script>
+  <script src="js/inscripcion-manual.js?v=752dd43d"></script>
+  <script src="js/inscritos.js?v=af3d2aa9"></script>
+</body>
+</html>

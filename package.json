@@ -1,0 +1,30 @@
+{
+  "name": "champion-events",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma de gestion de eventos con login y pagos, sin frameworks.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "scripts": {
+    "start": "node --env-file=.env server/index.js",
+    "create-root": "node --env-file=.env server/scripts/create-root.js",
+    "seed": "node --env-file=.env server/scripts/seed-test-users.js",
+    "contenido": "node --env-file=.env server/scripts/cargar-contenido.js",
+    "security:smoke": "node --env-file=.env server/scripts/security-smoke.js",
+    "ui:smoke": "node --env-file=.env tests/ui-smoke.js",
+    "reparto:smoke": "node tests/reparto-smoke.js",
+    "copias:smoke": "node tests/copias-smoke.js",
+    "backup": "node --env-file=.env server/scripts/backup.js",
+    "abrir-copia": "node --env-file=.env server/scripts/abrir-copia.js",
+    "assets:stamp": "node server/scripts/stamp-assets.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.12.0"
+  }
+}

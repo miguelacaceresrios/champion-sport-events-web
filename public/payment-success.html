@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pago confirmado — Champion Sport Events</title>
+  <meta name="description" content="Confirmación de pago en Champion Sport Events.">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado -->
+
+  <main>
+    <div class="auth-page">
+      <div class="container">
+        <!-- Aqui llegan los pagos y tambien los eventos gratis: el texto no
+             puede hablar de un pago que no existio. js/pago.js pregunta como
+             quedo el pago, cambia el texto y pone la boleta de la inscripcion
+             con su sello y, si es de un equipo, el codigo para invitar (D56). -->
+        <div class="pago-resultado">
+          <span class="pago-kicker" id="result-kicker">Inscripción</span>
+          <h1 class="pago-titulo" id="result-title">Inscripción confirmada</h1>
+          <p class="pago-texto" id="result-text">Tu cupo quedó reservado. Lo ves en Mi cuenta.</p>
+          <div id="result-boleta"></div>
+          <div class="pago-equipo" id="result-equipo" hidden></div>
+          <!-- La tarjeta para historias de Instagram (D58). -->
+          <div class="pago-historia" id="result-historia" hidden></div>
+          <div class="pago-acciones">
+            <a class="btn btn-primary btn-block" id="result-btn" href="/mi-cuenta">Ver mi inscripción</a>
+            <!-- Si el evento tiene camiseta y se puede pedir (D75). -->
+            <a class="btn btn-secondary btn-block" id="result-camiseta" hidden>Ver la camiseta oficial</a>
+            <a class="btn btn-ghost btn-block" href="/eventos">Ver otros eventos</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/events-common.js?v=f85850cb"></script>
+  <script src="js/tarjeta-historia.js?v=ec2a9c33"></script>
+  <script src="js/pago.js?v=f88ed84f"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nueva contraseña — Champion Sport Events</title>
+  <meta name="description" content="Define una contraseña nueva para tu cuenta de Champion Sport Events.">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- parte: cabeza -->
+</head>
+<body>
+  <!-- parte: encabezado -->
+
+  <main>
+    <div class="auth-page">
+      <div class="container">
+        <!-- Sin enlace se pide uno por correo; con el enlace (?token=) se pone
+             la contrasena nueva. js/reset.js muestra el que toca. -->
+        <form class="form-card" id="forgot-form" novalidate hidden>
+          <h1>¿Olvidaste tu contraseña?</h1>
+          <p>No pasa nada. Escribe el correo de tu cuenta y te enviamos un enlace para crear una nueva.</p>
+
+          <div class="alert alert-error" role="alert" id="forgot-alert" hidden></div>
+          <div class="alert alert-success" role="status" id="forgot-success" hidden></div>
+
+          <div class="field" id="forgot-field">
+            <label for="forgot-email">Correo</label>
+            <input type="email" id="forgot-email" name="email" required maxlength="254" autocomplete="email" inputmode="email">
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit" id="forgot-btn">Enviarme el enlace</button>
+
+          <p class="form-footer">¿Te acordaste? <a href="/entrar">Inicia sesión</a></p>
+          <p class="auth-quiet">¿No te llega?
+            <a class="link-underline" href="{{red:instagram}}" target="_blank" rel="noopener noreferrer">Escríbenos por Instagram</a></p>
+        </form>
+
+        <form class="form-card" id="reset-form" novalidate>
+          <h1>Crea tu contraseña</h1>
+          <p>Es la que vas a usar desde ahora para entrar. Este enlace sirve una sola vez.</p>
+
+          <div class="alert alert-error" role="alert" id="form-alert" hidden></div>
+          <div class="alert alert-success" role="status" id="form-success" hidden>
+            Listo. Ya puedes <a href="/entrar">iniciar sesión</a> con ella.
+          </div>
+
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+            <p class="field-hint">Mínimo 8 caracteres.</p>
+          </div>
+
+          <div class="field">
+            <label for="password2">Repítela</label>
+            <input type="password" id="password2" name="password2" required minlength="8" autocomplete="new-password">
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Guardar contraseña</button>
+
+          <p class="form-footer">¿Te acordaste? <a href="/entrar">Inicia sesión</a></p>
+          <p class="auth-quiet">¿El enlace venció? <a class="link-underline" href="/recuperar">Pide otro</a></p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- parte: pie -->
+
+  <script src="js/api.js?v=048c60ec"></script>
+  <script src="js/nav.js?v=1376f46e"></script>
+  <script src="js/password-toggle.js?v=41827bf7"></script>
+  <script src="js/reset.js?v=a9343c24"></script>
+</body>
+</html>
